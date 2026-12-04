@@ -1,0 +1,2867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Experiment 02: Verification of Thevenin's Theorem and Norton's Theorem</title>
+  <style>
+    :root {
+      --bg-deep: #080c14;
+      --bg-panel: #0b0f19;
+      --bg-card: #111827;
+      --bg-elevated: #161f32;
+      --border: #1e293b;
+      --border-bright: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --cyan: #22d3ee;
+      --cyan-dim: rgba(34, 211, 238, 0.14);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-dim: rgba(244, 63, 94, 0.14);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      color-scheme: dark;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-deep);
+      background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text-primary);
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Compact Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(8, 12, 20, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1.25rem;
+    }
+
+    .topbar-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.38rem 0.72rem;
+      border-radius: 0.5rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-bright);
+      color: var(--cyan);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .back-link:hover {
+      background: var(--cyan-dim);
+      border-color: var(--cyan);
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .exp-badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--emerald);
+      background: var(--emerald-dim);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 0.12rem 0.45rem;
+      border-radius: 0.35rem;
+      white-space: nowrap;
+    }
+
+    h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .subtitle {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-top: 0.08rem;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-bright);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .btn:hover {
+      border-color: var(--cyan);
+      background: var(--bg-elevated);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(16, 185, 129, 0.15));
+      border-color: rgba(34, 211, 238, 0.55);
+      color: var(--cyan);
+    }
+
+    .btn-cyan:hover {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.3), rgba(16, 185, 129, 0.22));
+      border-color: var(--cyan);
+    }
+
+    .btn-emerald {
+      background: var(--emerald-dim);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: var(--emerald);
+    }
+
+    .btn-emerald:hover {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: var(--emerald);
+    }
+
+    .btn-rose {
+      background: var(--rose-dim);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fb7185;
+    }
+
+    .btn-rose:hover {
+      background: rgba(244, 63, 94, 0.24);
+      border-color: var(--rose);
+    }
+
+    .btn-sm {
+      padding: 0.34rem 0.65rem;
+      font-size: 0.76rem;
+    }
+
+    /* Main Container */
+    .workbench {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 1rem 1.25rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: 350px minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .top-grid {
+        grid-template-columns: 1fr;
+      }
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Panels & Cards */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 0.75rem 1rem;
+      background: rgba(17, 24, 39, 0.75);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .dot-accent {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .dot-emerald {
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .panel-body {
+      padding: 0.95rem 1rem;
+    }
+
+    /* Component Controls */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding: 0.7rem 0.75rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .control-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .control-unit {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .input-pair {
+      display: grid;
+      grid-template-columns: 1fr 94px;
+      gap: 0.55rem;
+      align-items: center;
+    }
+
+    .resistor-pair {
+      display: grid;
+      grid-template-columns: 1fr 102px;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid var(--bg-deep);
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.6);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid var(--bg-deep);
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.6);
+      cursor: pointer;
+    }
+
+    .num-input, .select-input {
+      width: 100%;
+      padding: 0.36rem 0.5rem;
+      border-radius: 0.45rem;
+      border: 1px solid var(--border-bright);
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .num-input:focus, .select-input:focus {
+      border-color: var(--cyan);
+    }
+
+    .load-control {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.06), var(--bg-card));
+    }
+
+    .load-control input[type="range"]::-webkit-slider-thumb {
+      background: var(--emerald);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+    }
+
+    .load-control input[type="range"]::-moz-range-thumb {
+      background: var(--emerald);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+    }
+
+    /* Theorem Formula Box */
+    .formula-box {
+      margin-top: 0.75rem;
+      padding: 0.7rem 0.8rem;
+      border-radius: 0.65rem;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px dashed var(--border-bright);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+    }
+
+    .formula-line {
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      font-size: 0.74rem;
+    }
+
+    .formula-line span {
+      color: var(--cyan);
+    }
+
+    /* Mode Tabs & Switch Pills */
+    .mode-tabs {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .mode-tab {
+      padding: 0.42rem 0.78rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-bright);
+      background: var(--bg-deep);
+      color: var(--text-secondary);
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      touch-action: manipulation;
+    }
+
+    .mode-tab:hover {
+      color: var(--text-primary);
+      border-color: var(--cyan);
+    }
+
+    .mode-tab.active {
+      background: var(--cyan-dim);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.15);
+    }
+
+    .switch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.6rem 1rem;
+      background: rgba(17, 24, 39, 0.55);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .pill-label {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 0.2rem;
+    }
+
+    .pill-btn {
+      padding: 0.28rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-bright);
+      background: var(--bg-deep);
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      touch-action: manipulation;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--cyan);
+      color: var(--text-primary);
+    }
+
+    .pill-btn.active {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .pill-btn.active-amber {
+      background: var(--amber-dim);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .pill-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* SVG Schematic Container */
+    .schematic-wrap {
+      padding: 0.75rem 1rem 0.5rem;
+      background: radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.04), transparent 70%);
+    }
+
+    #circuit-svg {
+      width: 100%;
+      height: auto;
+      max-height: 360px;
+      display: block;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .svg-clickable {
+      cursor: pointer;
+    }
+
+    .svg-clickable:hover .switch-hit-ring {
+      stroke: var(--cyan);
+      stroke-opacity: 0.85;
+    }
+
+    .legend-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.45rem 1rem 0.7rem;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .voltage-scale {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .voltage-gradient-bar {
+      width: 110px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #475569 0%, #38bdf8 33%, #22d3ee 60%, #10b981 85%, #f59e0b 100%);
+      border: 1px solid var(--border-bright);
+    }
+
+    /* Live Digital Meters & Reference Cards */
+    .instruments-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.65rem;
+      padding: 0.85rem 1rem;
+      background: rgba(8, 12, 20, 0.45);
+    }
+
+    @media (max-width: 1280px) {
+      .instruments-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .instruments-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .meter-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.55rem 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .meter-card.live-meter {
+      border-color: rgba(34, 211, 238, 0.35);
+      background: linear-gradient(180deg, rgba(34, 211, 238, 0.06), var(--bg-card));
+    }
+
+    .meter-card.ohm-active {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.1), var(--bg-card));
+    }
+
+    .meter-card.theo-card {
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+
+    .meter-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .meter-val {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: -0.02em;
+    }
+
+    .theo-card .meter-val {
+      color: var(--emerald);
+    }
+
+    .ohm-active .meter-val {
+      color: var(--amber);
+    }
+
+    .meter-sub {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Observation Table */
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      max-height: 410px;
+      overflow-y: auto;
+      border-top: 1px solid var(--border);
+    }
+
+    table.obs-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      min-width: 610px;
+    }
+
+    .obs-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #0f172a;
+      color: var(--text-secondary);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      padding: 0.6rem 0.5rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-bright);
+      white-space: nowrap;
+    }
+
+    .obs-table tbody td {
+      padding: 0.32rem 0.4rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .obs-table tbody tr:hover {
+      background: rgba(34, 211, 238, 0.04);
+    }
+
+    .cell-idx {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      text-align: center;
+      width: 34px;
+    }
+
+    .cell-input {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 0.35rem;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 0.28rem 0.38rem;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .cell-input.mode-input {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      color: var(--cyan);
+    }
+
+    .cell-input:hover {
+      border-color: var(--border-bright);
+      background: rgba(15, 23, 42, 0.55);
+    }
+
+    .cell-input:focus {
+      border-color: var(--cyan);
+      background: var(--bg-deep);
+    }
+
+    .del-row-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      border-radius: 0.35rem;
+      width: 26px;
+      height: 26px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .del-row-btn:hover {
+      color: var(--rose);
+      border-color: rgba(244, 63, 94, 0.4);
+      background: var(--rose-dim);
+    }
+
+    .empty-row td {
+      padding: 1.5rem 1rem !important;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    /* Paste Lab Data Drawer/Modal */
+    .paste-panel {
+      display: none;
+      padding: 0.85rem 1rem;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border-bright);
+    }
+
+    .paste-panel.open {
+      display: block;
+    }
+
+    .paste-textarea {
+      width: 100%;
+      min-height: 92px;
+      margin: 0.5rem 0;
+      padding: 0.55rem 0.7rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-bright);
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      resize: vertical;
+      outline: none;
+    }
+
+    .paste-textarea:focus {
+      border-color: var(--cyan);
+    }
+
+    /* Millimeter Graph Paper */
+    .graph-container {
+      padding: 0.85rem 1rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .graph-canvas-frame {
+      background: #e9f5ed;
+      border: 2px solid var(--border-bright);
+      border-radius: 0.65rem;
+      padding: 0.35rem;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.12);
+    }
+
+    #mm-graph {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 0.35rem;
+    }
+
+    .graph-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+      padding: 0.45rem 0.65rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+    }
+
+    .graph-stats strong {
+      color: var(--emerald);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 60;
+      background: #0f172a;
+      border: 1px solid var(--cyan);
+      color: var(--text-primary);
+      padding: 0.6rem 0.95rem;
+      border-radius: 0.6rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a id="back-to-archive" class="back-link" href="../index.html">← Back to Archive</a>
+        <div class="title-block">
+          <div class="title-row">
+            <span class="exp-badge">Sem I · Exp 02</span>
+            <h1>Experiment 02: Verification of Thevenin's Theorem and Norton's Theorem</h1>
+          </div>
+          <p class="subtitle">Fundamentals of Circuit Theory and Electronic Devices Lab (B.Sc. Hons. Electronics, Sem I)</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-reset-lab" class="btn btn-rose" type="button">↺ Reset Lab</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workbench">
+    <section class="top-grid">
+      <!-- Left: Custom Component Selector -->
+      <aside class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><span class="dot-accent"></span>Component Bench</div>
+          <span style="font-size:0.72rem;color:var(--text-muted);font-family:var(--font-mono);">E12 + Custom</span>
+        </div>
+        <div class="panel-body">
+          <!-- Vin -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="vin-num">DC Supply Voltage (V<sub>in</sub>)</label>
+              <span class="control-unit" id="vin-badge">10.0 V</span>
+            </div>
+            <div class="input-pair">
+              <input id="vin-range" type="range" min="0" max="15" step="0.1" value="10" aria-label="DC Supply Voltage Slider" />
+              <input id="vin-num" class="num-input" type="number" min="0" max="15" step="0.1" value="10" aria-label="DC Supply Voltage Input" />
+            </div>
+          </div>
+
+          <!-- R1 -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="r1-num">Series Resistor R<sub>1</sub> (Ω)</label>
+              <span class="control-unit" id="r1-badge">1.00 kΩ</span>
+            </div>
+            <div class="resistor-pair">
+              <select id="r1-select" class="select-input" aria-label="R1 Preset">
+                <option value="470">470 Ω</option>
+                <option value="1000" selected>1 kΩ</option>
+                <option value="1500">1.5 kΩ</option>
+                <option value="2200">2.2 kΩ</option>
+                <option value="3300">3.3 kΩ</option>
+                <option value="4700">4.7 kΩ</option>
+                <option value="10000">10 kΩ</option>
+                <option value="custom">Custom Ω</option>
+              </select>
+              <input id="r1-num" class="num-input" type="number" min="1" max="1000000" step="10" value="1000" aria-label="R1 Custom Resistance" />
+            </div>
+          </div>
+
+          <!-- R2 -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="r2-num">Shunt Resistor R<sub>2</sub> (Ω)</label>
+              <span class="control-unit" id="r2-badge">2.20 kΩ</span>
+            </div>
+            <div class="resistor-pair">
+              <select id="r2-select" class="select-input" aria-label="R2 Preset">
+                <option value="470">470 Ω</option>
+                <option value="1000">1 kΩ</option>
+                <option value="1500">1.5 kΩ</option>
+                <option value="2200" selected>2.2 kΩ</option>
+                <option value="3300">3.3 kΩ</option>
+                <option value="4700">4.7 kΩ</option>
+                <option value="10000">10 kΩ</option>
+                <option value="custom">Custom Ω</option>
+              </select>
+              <input id="r2-num" class="num-input" type="number" min="1" max="1000000" step="10" value="2200" aria-label="R2 Custom Resistance" />
+            </div>
+          </div>
+
+          <!-- R3 -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="r3-num">Series Resistor R<sub>3</sub> (Ω)</label>
+              <span class="control-unit" id="r3-badge">1.50 kΩ</span>
+            </div>
+            <div class="resistor-pair">
+              <select id="r3-select" class="select-input" aria-label="R3 Preset">
+                <option value="470">470 Ω</option>
+                <option value="1000">1 kΩ</option>
+                <option value="1500" selected>1.5 kΩ</option>
+                <option value="2200">2.2 kΩ</option>
+                <option value="3300">3.3 kΩ</option>
+                <option value="4700">4.7 kΩ</option>
+                <option value="10000">10 kΩ</option>
+                <option value="custom">Custom Ω</option>
+              </select>
+              <input id="r3-num" class="num-input" type="number" min="1" max="1000000" step="10" value="1500" aria-label="R3 Custom Resistance" />
+            </div>
+          </div>
+
+          <!-- RL -->
+          <div class="control-group load-control">
+            <div class="control-label-row">
+              <label class="control-label" for="rl-num">Variable Load R<sub>L</sub> (Decade Box)</label>
+              <span class="control-unit" id="rl-badge" style="color:var(--emerald);">1.00 kΩ</span>
+            </div>
+            <div class="input-pair">
+              <input id="rl-range" type="range" min="100" max="5000" step="50" value="1000" aria-label="Load Resistor Slider" />
+              <input id="rl-num" class="num-input" type="number" min="100" max="5000" step="10" value="1000" aria-label="Load Resistor Input" />
+            </div>
+          </div>
+
+          <!-- Live Equations -->
+          <div class="formula-box">
+            <div class="formula-line">V<sub>th</sub> = V<sub>in</sub>·R<sub>2</sub>/(R<sub>1</sub>+R<sub>2</sub>) = <span id="eq-vth">6.875 V</span></div>
+            <div class="formula-line">R<sub>th</sub> = R<sub>3</sub> + (R<sub>1</sub>∥R<sub>2</sub>) = <span id="eq-rth">2187.5 Ω</span></div>
+            <div class="formula-line">I<sub>N</sub> = V<sub>th</sub> / R<sub>th</sub> = <span id="eq-in">3.143 mA</span></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right: Interactive Circuit & Instruments -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><span class="dot-accent dot-emerald"></span>Interactive Circuit Workbench</div>
+          <div class="mode-tabs" role="tablist" aria-label="Circuit Mode">
+            <button class="mode-tab active" data-mode="original" type="button" role="tab" aria-selected="true">1. Original T-Network</button>
+            <button class="mode-tab" data-mode="thevenin" type="button" role="tab" aria-selected="false">2. Thevenin Equivalent</button>
+            <button class="mode-tab" data-mode="norton" type="button" role="tab" aria-selected="false">3. Norton Equivalent</button>
+          </div>
+        </div>
+
+        <!-- Quick Interactive Switch Mirror Bar -->
+        <div class="switch-bar">
+          <div class="pill-group" id="source-switch-pills">
+            <span class="pill-label">Source:</span>
+            <button class="pill-btn active" data-src="active" type="button">Active (V<sub>in</sub>)</button>
+            <button class="pill-btn" data-src="deactivated" type="button">Deactivated / Shorted (Measure R<sub>th</sub>)</button>
+          </div>
+          <div class="pill-group">
+            <span class="pill-label">Terminal A–B:</span>
+            <button class="pill-btn" data-term="open" type="button">Open (V<sub>th</sub>)</button>
+            <button class="pill-btn active" data-term="load" type="button">Load (R<sub>L</sub>)</button>
+            <button class="pill-btn" data-term="short" type="button">Short (I<sub>N</sub>)</button>
+          </div>
+        </div>
+
+        <!-- SVG Schematic -->
+        <div class="schematic-wrap">
+          <svg id="circuit-svg" viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" aria-label="Interactive Circuit Schematic">
+            <defs>
+              <filter id="glow-cyan" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Subtle Background Blueprint Grid inside SVG -->
+            <rect x="10" y="10" width="740" height="300" rx="12" fill="#070b12" stroke="#1e293b" stroke-width="1.2" />
+
+            <!-- Shared Ground Rail & Symbol -->
+            <g id="shared-ground">
+              <line id="wire-gnd-main" x1="80" y1="260" x2="670" y2="260" stroke="#475569" stroke-width="3.2" stroke-linecap="round" />
+              <line x1="365" y1="260" x2="365" y2="278" stroke="#64748b" stroke-width="2.5" />
+              <line x1="351" y1="278" x2="379" y2="278" stroke="#64748b" stroke-width="2.5" stroke-linecap="round" />
+              <line x1="356" y1="284" x2="374" y2="284" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="361" y1="290" x2="369" y2="290" stroke="#64748b" stroke-width="2" stroke-linecap="round" />
+              <text x="365" y="303" text-anchor="middle" fill="#64748b" font-size="10" font-family="ui-monospace, monospace">GND (0 V)</text>
+            </g>
+
+            <!-- ================= MODE 1: ORIGINAL T-NETWORK ================= -->
+            <g id="layer-original">
+              <!-- Voltage-coded wires -->
+              <!-- Vin top wire to source switch contact -->
+              <polyline id="wire-orig-vin" points="80,260 80,80 112,80" fill="none" stroke="#22d3ee" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" />
+              <!-- Shorted bypass wire to Ground -->
+              <polyline id="wire-orig-short-gnd" points="122,115 122,260" fill="none" stroke="#475569" stroke-width="3.2" stroke-linecap="round" />
+              <!-- Switch pivot to R1 -->
+              <line id="wire-orig-sw-r1" x1="152" y1="80" x2="178" y2="80" stroke="#22d3ee" stroke-width="3.2" stroke-linecap="round" />
+              <!-- R1 to Node M -->
+              <line id="wire-orig-r1-m" x1="258" y1="80" x2="305" y2="80" stroke="#22d3ee" stroke-width="3.2" stroke-linecap="round" />
+              <!-- Node M to R2 -->
+              <line id="wire-orig-m-r2t" x1="305" y1="80" x2="305" y2="128" stroke="#22d3ee" stroke-width="3.2" stroke-linecap="round" />
+              <!-- R2 bottom to Ground -->
+              <line id="wire-orig-r2b-gnd" x1="305" y1="208" x2="305" y2="260" stroke="#475569" stroke-width="3.2" stroke-linecap="round" />
+              <!-- Node M to R3 -->
+              <line id="wire-orig-m-r3" x1="305" y1="80" x2="345" y2="80" stroke="#22d3ee" stroke-width="3.2" stroke-linecap="round" />
+              <!-- R3 to Terminal A -->
+              <line id="wire-orig-r3-a" x1="425" y1="80" x2="465" y2="80" stroke="#22d3ee" stroke-width="3.2" stroke-linecap="round" />
+
+              <!-- DC Source Vin Symbol -->
+              <g id="sym-vin">
+                <circle cx="80" cy="170" r="24" fill="#0b1120" stroke="#22d3ee" stroke-width="2.2" />
+                <line x1="69" y1="163" x2="91" y2="163" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round" />
+                <line x1="74" y1="173" x2="86" y2="173" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="round" />
+                <text x="80" y="156" text-anchor="middle" fill="#22d3ee" font-size="11" font-weight="700" font-family="ui-monospace, monospace">+</text>
+                <text x="80" y="187" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700" font-family="ui-monospace, monospace">−</text>
+                <text x="45" y="166" text-anchor="end" fill="#e2e8f0" font-size="12" font-weight="700" font-family="ui-monospace, monospace">V<tspan dy="3" font-size="9">in</tspan></text>
+                <text id="svg-lbl-vin" x="45" y="183" text-anchor="end" fill="#22d3ee" font-size="11" font-weight="700" font-family="ui-monospace, monospace">10.0 V</text>
+              </g>
+
+              <!-- Interactive Source Switch (Click on SVG) -->
+              <g id="svg-source-switch" class="svg-clickable" role="button" tabindex="0" aria-label="Toggle Source Active or Deactivated">
+                <rect class="switch-hit-ring" x="98" y="42" width="68" height="84" rx="8" fill="rgba(15,23,42,0.72)" stroke="#334155" stroke-width="1.2" stroke-dasharray="3 2" />
+                <text x="132" y="55" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="700" font-family="ui-monospace, monospace">SRC SW</text>
+                <!-- Contacts -->
+                <circle cx="112" cy="80" r="3.6" fill="#22d3ee" />
+                <circle cx="122" cy="115" r="3.6" fill="#f59e0b" />
+                <circle cx="152" cy="80" r="3.6" fill="#e2e8f0" />
+                <!-- Blade -->
+                <line id="src-sw-blade" x1="152" y1="80" x2="112" y2="80" stroke="#10b981" stroke-width="3.2" stroke-linecap="round" />
+                <text id="src-sw-tag" x="132" y="138" text-anchor="middle" fill="#10b981" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace">Vin ON</text>
+              </g>
+
+              <!-- R1 Horizontal Resistor (178 to 258, y=80) -->
+              <g id="sym-r1">
+                <rect x="178" y="68" width="80" height="24" fill="#070b12" />
+                <polyline points="178,80 185,80 190,69 200,91 210,69 220,91 230,69 240,91 246,80 258,80" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+                <text x="218" y="56" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace">R<tspan dy="2" font-size="9">1</tspan><tspan dy="-2" id="svg-lbl-r1" fill="#22d3ee"> 1.00kΩ</tspan></text>
+              </g>
+
+              <!-- Node M Junction -->
+              <circle cx="305" cy="80" r="4.5" fill="#f1f5f9" />
+              <text x="305" y="66" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="ui-monospace, monospace">M</text>
+
+              <!-- R2 Vertical Resistor (x=305, y=128 to 208) -->
+              <g id="sym-r2">
+                <rect x="293" y="128" width="24" height="80" fill="#070b12" />
+                <polyline points="305,128 305,135 294,140 316,150 294,160 316,170 294,180 316,190 305,196 305,208" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+                <text x="285" y="164" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace">R<tspan dy="2" font-size="9">2</tspan></text>
+                <text id="svg-lbl-r2" x="285" y="180" text-anchor="end" fill="#22d3ee" font-size="11" font-weight="700" font-family="ui-monospace, monospace">2.20kΩ</text>
+              </g>
+
+              <!-- R3 Horizontal Resistor (345 to 425, y=80) -->
+              <g id="sym-r3">
+                <rect x="345" y="68" width="80" height="24" fill="#070b12" />
+                <polyline points="345,80 352,80 357,69 367,91 377,69 387,91 397,69 407,91 413,80 425,80" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+                <text x="385" y="56" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace">R<tspan dy="2" font-size="9">3</tspan><tspan dy="-2" id="svg-lbl-r3" fill="#22d3ee"> 1.50kΩ</tspan></text>
+              </g>
+            </g>
+
+            <!-- ================= MODE 2: THEVENIN EQUIVALENT ================= -->
+            <g id="layer-thevenin" style="display:none;">
+              <rect x="65" y="34" width="372" height="240" rx="10" fill="rgba(16, 185, 129, 0.03)" stroke="#10b981" stroke-width="1.2" stroke-dasharray="5 4" stroke-opacity="0.55" />
+              <text x="251" y="26" text-anchor="middle" fill="#10b981" font-size="10.5" font-weight="700" letter-spacing="1" font-family="ui-monospace, monospace">THEVENIN EQUIVALENT NETWORK</text>
+
+              <polyline id="wire-th-left" points="145,260 145,80 235,80" fill="none" stroke="#22d3ee" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" />
+              <line id="wire-th-right" x1="335" y1="80" x2="465" y2="80" stroke="#22d3ee" stroke-width="3.2" stroke-linecap="round" />
+
+              <!-- Vth Source -->
+              <circle cx="145" cy="170" r="25" fill="#0b1120" stroke="#10b981" stroke-width="2.4" />
+              <line x1="133" y1="163" x2="157" y2="163" stroke="#10b981" stroke-width="2.6" stroke-linecap="round" />
+              <line x1="138" y1="173" x2="152" y2="173" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="round" />
+              <text x="145" y="155" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700" font-family="ui-monospace, monospace">+</text>
+              <text x="145" y="188" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700" font-family="ui-monospace, monospace">−</text>
+              <text x="110" y="165" text-anchor="end" fill="#e2e8f0" font-size="12" font-weight="700" font-family="ui-monospace, monospace">V<tspan dy="3" font-size="9">th</tspan></text>
+              <text id="svg-lbl-vth" x="110" y="183" text-anchor="end" fill="#10b981" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace">6.88 V</text>
+
+              <!-- Rth Horizontal Resistor (235 to 335, y=80) -->
+              <rect x="235" y="68" width="100" height="24" fill="#070b12" />
+              <polyline points="235,80 245,80 250,69 260,91 270,69 280,91 290,69 300,91 310,69 320,91 325,80 335,80" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+              <text x="285" y="56" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700" font-family="ui-monospace, monospace">R<tspan dy="2" font-size="9">th</tspan><tspan dy="-2" id="svg-lbl-rth" fill="#10b981"> 2.19kΩ</tspan></text>
+            </g>
+
+            <!-- ================= MODE 3: NORTON EQUIVALENT ================= -->
+            <g id="layer-norton" style="display:none;">
+              <rect x="65" y="34" width="372" height="240" rx="10" fill="rgba(34, 211, 238, 0.03)" stroke="#22d3ee" stroke-width="1.2" stroke-dasharray="5 4" stroke-opacity="0.55" />
+              <text x="251" y="26" text-anchor="middle" fill="#22d3ee" font-size="10.5" font-weight="700" letter-spacing="1" font-family="ui-monospace, monospace">NORTON EQUIVALENT NETWORK</text>
+
+              <polyline id="wire-no-top" points="145,260 145,80 465,80" fill="none" stroke="#22d3ee" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" />
+              <line id="wire-no-rn-top" x1="305" y1="80" x2="305" y2="128" stroke="#22d3ee" stroke-width="3.2" stroke-linecap="round" />
+              <line id="wire-no-rn-bot" x1="305" y1="208" x2="305" y2="260" stroke="#475569" stroke-width="3.2" stroke-linecap="round" />
+
+              <!-- IN Constant Current Source -->
+              <circle cx="145" cy="170" r="25" fill="#0b1120" stroke="#22d3ee" stroke-width="2.4" />
+              <line x1="145" y1="186" x2="145" y2="155" stroke="#22d3ee" stroke-width="2.5" stroke-linecap="round" />
+              <polygon points="145,150 139,161 151,161" fill="#22d3ee" />
+              <text x="110" y="165" text-anchor="end" fill="#e2e8f0" font-size="12" font-weight="700" font-family="ui-monospace, monospace">I<tspan dy="3" font-size="9">N</tspan></text>
+              <text id="svg-lbl-in" x="110" y="183" text-anchor="end" fill="#22d3ee" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace">3.14 mA</text>
+
+              <!-- RN Vertical Resistor (x=305, y=128 to 208) -->
+              <circle cx="305" cy="80" r="4.5" fill="#f1f5f9" />
+              <rect x="293" y="128" width="24" height="80" fill="#070b12" />
+              <polyline points="305,128 305,135 294,140 316,150 294,160 316,170 294,180 316,190 305,196 305,208" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+              <text x="325" y="164" text-anchor="start" fill="#cbd5e1" font-size="12" font-weight="700" font-family="ui-monospace, monospace">R<tspan dy="2" font-size="9">N</tspan></text>
+              <text id="svg-lbl-rn" x="325" y="180" text-anchor="start" fill="#22d3ee" font-size="11" font-weight="700" font-family="ui-monospace, monospace">2.19kΩ</text>
+            </g>
+
+            <!-- ================= SHARED RIGHT SIDE: A-B, METERS, 3-STATE SWITCH, RL ================= -->
+            <g id="layer-output">
+              <!-- High-impedance Voltmeter / Ohmmeter across A-B (x=465) -->
+              <line x1="465" y1="80" x2="465" y2="145" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4 3" />
+              <line x1="465" y1="195" x2="465" y2="260" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4 3" />
+              <g id="svg-meter-ab">
+                <circle id="svg-vmeter-ring" cx="465" cy="170" r="24" fill="#0b1120" stroke="#22d3ee" stroke-width="2" />
+                <text id="svg-vmeter-sym" x="465" y="166" text-anchor="middle" fill="#22d3ee" font-size="12" font-weight="800" font-family="ui-monospace, monospace">V</text>
+                <text id="svg-vmeter-read" x="465" y="182" text-anchor="middle" fill="#f1f5f9" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace">2.16V</text>
+              </g>
+
+              <!-- Terminal A and B posts -->
+              <circle cx="465" cy="80" r="5.5" fill="#070b12" stroke="#22d3ee" stroke-width="2.5" />
+              <text x="465" y="66" text-anchor="middle" fill="#22d3ee" font-size="12" font-weight="800" font-family="ui-monospace, monospace">A</text>
+              <circle cx="465" cy="260" r="5.5" fill="#070b12" stroke="#94a3b8" stroke-width="2.5" />
+              <text x="465" y="280" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="800" font-family="ui-monospace, monospace">B</text>
+
+              <!-- Wire from A through Inline Ammeter (x=508, y=80) to 3-State Switch Pivot (x=548, y=80) -->
+              <line id="wire-out-a-sw" x1="471" y1="80" x2="548" y2="80" stroke="#22d3ee" stroke-width="3.2" stroke-linecap="round" />
+              <circle cx="508" cy="80" r="16" fill="#0b1120" stroke="#10b981" stroke-width="2" />
+              <text x="508" y="77" text-anchor="middle" fill="#10b981" font-size="10.5" font-weight="800" font-family="ui-monospace, monospace">A</text>
+              <text id="svg-ameter-read" x="508" y="89" text-anchor="middle" fill="#f1f5f9" font-size="8.2" font-weight="700" font-family="ui-monospace, monospace">2.16mA</text>
+
+              <!-- Load Branch Wires (from Load contact 596,80 through RL at x=670 to 465,260) -->
+              <polyline id="wire-load-top" points="596,80 670,80 670,130" fill="none" stroke="#475569" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" />
+              <polyline id="wire-load-bot" points="670,210 670,260" fill="none" stroke="#475569" stroke-width="3.2" stroke-linecap="round" />
+
+              <!-- Variable Load Resistor RL Symbol (x=670, y=130..210) -->
+              <g id="sym-rl">
+                <rect x="656" y="130" width="28" height="80" fill="#070b12" />
+                <polyline points="670,130 670,137 659,142 681,152 659,162 681,172 659,182 681,192 670,198 670,210" fill="none" stroke="#10b981" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" />
+                <!-- Potentiometer Arrow -->
+                <line x1="650" y1="190" x2="690" y2="150" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round" />
+                <polygon points="692,148 684,151 689,156" fill="#22d3ee" />
+                <text x="698" y="166" text-anchor="start" fill="#cbd5e1" font-size="12" font-weight="700" font-family="ui-monospace, monospace">R<tspan dy="2" font-size="9">L</tspan></text>
+                <text id="svg-lbl-rl" x="698" y="183" text-anchor="start" fill="#10b981" font-size="11" font-weight="700" font-family="ui-monospace, monospace">1.00kΩ</text>
+              </g>
+
+              <!-- Short-Circuit Branch Wire (from Short contact 592,118 down to Ground 592,260) -->
+              <polyline id="wire-short-branch" points="592,118 592,260" fill="none" stroke="#475569" stroke-width="3.2" stroke-linecap="round" />
+
+              <!-- Interactive 3-State Terminal A-B Switch Box -->
+              <g id="svg-term-switch">
+                <rect x="536" y="34" width="84" height="102" rx="8" fill="rgba(15,23,42,0.55)" stroke="#334155" stroke-width="1.1" stroke-dasharray="3 2" />
+                <text x="578" y="27" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="700" font-family="ui-monospace, monospace">A–B SWITCH (CLICK)</text>
+
+                <!-- Pivot -->
+                <circle cx="548" cy="80" r="4" fill="#f1f5f9" />
+
+                <!-- Open Target -->
+                <g id="sw-target-open" class="svg-clickable" role="button" tabindex="0" aria-label="Switch Terminal A-B to Open Circuit">
+                  <rect class="switch-hit-ring" x="578" y="36" width="40" height="24" rx="5" fill="transparent" stroke="transparent" stroke-width="1.2" />
+                  <circle cx="592" cy="48" r="4" fill="#38bdf8" />
+                  <text x="601" y="51" fill="#38bdf8" font-size="8.8" font-weight="700" font-family="ui-monospace, monospace">OPEN</text>
+                </g>
+
+                <!-- Load Target -->
+                <g id="sw-target-load" class="svg-clickable" role="button" tabindex="0" aria-label="Switch Terminal A-B to Load RL">
+                  <rect class="switch-hit-ring" x="578" y="68" width="40" height="24" rx="5" fill="transparent" stroke="transparent" stroke-width="1.2" />
+                  <circle cx="596" cy="80" r="4" fill="#10b981" />
+                  <text x="604" y="72" fill="#10b981" font-size="8.8" font-weight="700" font-family="ui-monospace, monospace">RL</text>
+                </g>
+
+                <!-- Short Target -->
+                <g id="sw-target-short" class="svg-clickable" role="button" tabindex="0" aria-label="Switch Terminal A-B to Short Circuit">
+                  <rect class="switch-hit-ring" x="578" y="104" width="40" height="26" rx="5" fill="transparent" stroke="transparent" stroke-width="1.2" />
+                  <circle cx="592" cy="118" r="4" fill="#f59e0b" />
+                  <text x="600" y="121" fill="#f59e0b" font-size="8.5" font-weight="700" font-family="ui-monospace, monospace">SHORT</text>
+                </g>
+
+                <!-- Switch Blade -->
+                <line id="term-sw-blade" x1="548" y1="80" x2="596" y2="80" stroke="#10b981" stroke-width="3.4" stroke-linecap="round" />
+              </g>
+            </g>
+
+            <!-- Current Flow Animated Dots Layer -->
+            <g id="current-dots-layer" filter="url(#glow-cyan)"></g>
+          </svg>
+        </div>
+
+        <!-- Legend Strip -->
+        <div class="legend-strip">
+          <div class="voltage-scale">
+            <span>Wire Potential:</span>
+            <span style="font-family:var(--font-mono);color:#64748b;">0 V</span>
+            <div class="voltage-gradient-bar"></div>
+            <span id="legend-vmax" style="font-family:var(--font-mono);color:#f59e0b;">10.0 V</span>
+          </div>
+          <div id="branch-current-readout" style="font-family:var(--font-mono);font-size:0.73rem;color:var(--cyan);">
+            I₁ = 3.97 mA · I₂ = 2.61 mA · I₃ = 1.36 mA
+          </div>
+        </div>
+
+        <!-- Live Digital Instruments & Reference Cards -->
+        <div class="instruments-grid">
+          <div class="meter-card live-meter">
+            <div class="meter-label"><span>Voltmeter</span><span>V<sub>AB</sub></span></div>
+            <div class="meter-val" id="read-vab">2.159 V</div>
+            <div class="meter-sub" id="read-vab-sub">Across Load R<sub>L</sub></div>
+          </div>
+          <div class="meter-card live-meter">
+            <div class="meter-label"><span>Ammeter</span><span id="lbl-ameter-sym">I<sub>L</sub></span></div>
+            <div class="meter-val" id="read-il">2.159 mA</div>
+            <div class="meter-sub" id="read-il-sub">Output Branch Current</div>
+          </div>
+          <div class="meter-card" id="card-ohmmeter">
+            <div class="meter-label"><span id="lbl-ohm-title">Load / R<sub>AB</sub></span><span>Ω</span></div>
+            <div class="meter-val" id="read-rab">1000.0 Ω</div>
+            <div class="meter-sub" id="read-rab-sub">Active R<sub>L</sub> Setting</div>
+          </div>
+          <div class="meter-card theo-card">
+            <div class="meter-label"><span>Theo. V<sub>th</sub></span><span>V</span></div>
+            <div class="meter-val" id="read-vth">6.875 V</div>
+            <div class="meter-sub">Open-Circuit Voltage</div>
+          </div>
+          <div class="meter-card theo-card">
+            <div class="meter-label"><span>Theo. R<sub>th</sub></span><span>Ω</span></div>
+            <div class="meter-val" id="read-rth">2187.5 Ω</div>
+            <div class="meter-sub">R<sub>N</sub> = R<sub>th</sub></div>
+          </div>
+          <div class="meter-card theo-card">
+            <div class="meter-label"><span>Theo. I<sub>N</sub></span><span>mA</span></div>
+            <div class="meter-val" id="read-in">3.143 mA</div>
+            <div class="meter-sub">Short-Circuit Current</div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Bottom Grid: Observation Table & Millimeter Graph -->
+    <section class="bottom-grid">
+      <!-- Observation Chart -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><span class="dot-accent"></span>Observation Chart (Editable)</div>
+          <div class="table-toolbar">
+            <button id="btn-record" class="btn btn-cyan btn-sm" type="button">+ Record Reading</button>
+            <button id="btn-add-manual" class="btn btn-sm" type="button">+ Add Manual Row</button>
+            <button id="btn-toggle-paste" class="btn btn-sm" type="button">Paste Lab Data (CSV/Tab)</button>
+            <button id="btn-export-csv" class="btn btn-emerald btn-sm" type="button">Export CSV</button>
+            <button id="btn-clear-table" class="btn btn-rose btn-sm" type="button">Clear Table</button>
+          </div>
+        </div>
+
+        <!-- Paste Lab Data Drawer -->
+        <div id="paste-panel" class="paste-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <strong style="font-size:0.8rem;color:var(--cyan);">Paste College Bench Data (Excel / Google Sheets / CSV)</strong>
+            <span style="font-size:0.72rem;color:var(--text-muted);">Columns: <code>RL, VL, IL</code> OR <code>Mode, RL, VL, IL, Theo_IL, %Error</code></span>
+          </div>
+          <textarea id="paste-textarea" class="paste-textarea" placeholder="Example:
+500	1.28	2.56
+1000	2.16	2.16
+2200	3.45	1.57
+4700	4.69	0.99"></textarea>
+          <div style="display:flex;gap:0.5rem;justify-content:flex-end;">
+            <button id="btn-cancel-paste" class="btn btn-sm" type="button">Cancel</button>
+            <button id="btn-import-paste" class="btn btn-cyan btn-sm" type="button">Import Rows to Table &amp; Plot</button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="obs-table">
+            <thead>
+              <tr>
+                <th style="text-align:center;">#</th>
+                <th>Circuit Mode</th>
+                <th>R<sub>L</sub> (Ω)</th>
+                <th>Observed V<sub>L</sub> (V)</th>
+                <th>Observed I<sub>L</sub> (mA)</th>
+                <th>Theoretical I<sub>L</sub> (mA)</th>
+                <th>% Error</th>
+                <th style="text-align:center;">Del</th>
+              </tr>
+            </thead>
+            <tbody id="obs-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Millimeter Graph Paper -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><span class="dot-accent dot-emerald"></span>Millimeter Graph: V<sub>L</sub> vs I<sub>L</sub> Load Line</div>
+          <button id="btn-download-png" class="btn btn-emerald btn-sm" type="button">↓ Download Graph PNG</button>
+        </div>
+        <div class="graph-container">
+          <div class="graph-canvas-frame">
+            <canvas id="mm-graph" width="620" height="500" aria-label="Millimeter Graph Paper Plot of Load Voltage vs Load Current"></canvas>
+          </div>
+          <div class="graph-stats">
+            <span>Slope (ΔV<sub>L</sub>/ΔI<sub>L</sub>) = <strong id="graph-slope">−2187.5 Ω</strong></span>
+            <span>Y-Int (V<sub>th</sub>) = <strong id="graph-yint">6.875 V</strong></span>
+            <span>X-Int (I<sub>N</sub>) = <strong id="graph-xint">3.143 mA</strong></span>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+    <button id="toast-action" class="btn btn-sm btn-cyan" type="button" style="display:none;"></button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Hide Back to Archive link inside iframe modal
+      const backLink = document.getElementById('back-to-archive');
+      try {
+        if (window.self !== window.top && backLink) {
+          backLink.style.display = 'none';
+        }
+      } catch (e) {
+        if (backLink) backLink.style.display = 'none';
+      }
+
+      // E12 Preset list
+      const E12_PRESETS = [470, 1000, 1500, 2200, 3300, 4700, 10000];
+
+      // Default Lab State
+      const DEFAULTS = {
+        vin: 10,
+        r1: 1000,
+        r2: 2200,
+        r3: 1500,
+        rl: 1000,
+        mode: 'original',      // 'original' | 'thevenin' | 'norton'
+        sourceState: 'active', // 'active' | 'deactivated'
+        termState: 'load'      // 'open' | 'load' | 'short'
+      };
+
+      const state = Object.assign({}, DEFAULTS);
+
+      // Initial sample observation rows? Start with 0 rows or 1? Starting empty with a clear prompt invites user interaction, OR keeping it clean until they click Record Reading / Add Manual Row. Let's start empty with helpful guidance row.
+      let rows = [];
+      let undoBackup = null;
+      let toastTimer = null;
+
+      // DOM References
+      const els = {
+        vinRange: document.getElementById('vin-range'),
+        vinNum: document.getElementById('vin-num'),
+        vinBadge: document.getElementById('vin-badge'),
+        r1Select: document.getElementById('r1-select'),
+        r1Num: document.getElementById('r1-num'),
+        r1Badge: document.getElementById('r1-badge'),
+        r2Select: document.getElementById('r2-select'),
+        r2Num: document.getElementById('r2-num'),
+        r2Badge: document.getElementById('r2-badge'),
+        r3Select: document.getElementById('r3-select'),
+        r3Num: document.getElementById('r3-num'),
+        r3Badge: document.getElementById('r3-badge'),
+        rlRange: document.getElementById('rl-range'),
+        rlNum: document.getElementById('rl-num'),
+        rlBadge: document.getElementById('rl-badge'),
+
+        eqVth: document.getElementById('eq-vth'),
+        eqRth: document.getElementById('eq-rth'),
+        eqIn: document.getElementById('eq-in'),
+
+        modeTabs: Array.from(document.querySelectorAll('.mode-tab')),
+        srcPills: Array.from(document.querySelectorAll('[data-src]')),
+        termPills: Array.from(document.querySelectorAll('[data-term]')),
+        srcSwitchPillsWrap: document.getElementById('source-switch-pills'),
+
+        layerOriginal: document.getElementById('layer-original'),
+        layerThevenin: document.getElementById('layer-thevenin'),
+        layerNorton: document.getElementById('layer-norton'),
+
+        svgSrcSwitch: document.getElementById('svg-source-switch'),
+        srcSwBlade: document.getElementById('src-sw-blade'),
+        srcSwTag: document.getElementById('src-sw-tag'),
+
+        swTargetOpen: document.getElementById('sw-target-open'),
+        swTargetLoad: document.getElementById('sw-target-load'),
+        swTargetShort: document.getElementById('sw-target-short'),
+        termSwBlade: document.getElementById('term-sw-blade'),
+
+        svgLblVin: document.getElementById('svg-lbl-vin'),
+        svgLblR1: document.getElementById('svg-lbl-r1'),
+        svgLblR2: document.getElementById('svg-lbl-r2'),
+        svgLblR3: document.getElementById('svg-lbl-r3'),
+        svgLblRl: document.getElementById('svg-lbl-rl'),
+        svgLblVth: document.getElementById('svg-lbl-vth'),
+        svgLblRth: document.getElementById('svg-lbl-rth'),
+        svgLblIn: document.getElementById('svg-lbl-in'),
+        svgLblRn: document.getElementById('svg-lbl-rn'),
+
+        svgVmeterRing: document.getElementById('svg-vmeter-ring'),
+        svgVmeterSym: document.getElementById('svg-vmeter-sym'),
+        svgVmeterRead: document.getElementById('svg-vmeter-read'),
+        svgAmeterRead: document.getElementById('svg-ameter-read'),
+
+        // Wires
+        wireGndMain: document.getElementById('wire-gnd-main'),
+        wireOrigVin: document.getElementById('wire-orig-vin'),
+        wireOrigShortGnd: document.getElementById('wire-orig-short-gnd'),
+        wireOrigSwR1: document.getElementById('wire-orig-sw-r1'),
+        wireOrigR1M: document.getElementById('wire-orig-r1-m'),
+        wireOrigMR2t: document.getElementById('wire-orig-m-r2t'),
+        wireOrigR2bGnd: document.getElementById('wire-orig-r2b-gnd'),
+        wireOrigMR3: document.getElementById('wire-orig-m-r3'),
+        wireOrigR3A: document.getElementById('wire-orig-r3-a'),
+        wireThLeft: document.getElementById('wire-th-left'),
+        wireThRight: document.getElementById('wire-th-right'),
+        wireNoTop: document.getElementById('wire-no-top'),
+        wireNoRnTop: document.getElementById('wire-no-rn-top'),
+        wireNoRnBot: document.getElementById('wire-no-rn-bot'),
+        wireOutASw: document.getElementById('wire-out-a-sw'),
+        wireLoadTop: document.getElementById('wire-load-top'),
+        wireLoadBot: document.getElementById('wire-load-bot'),
+        wireShortBranch: document.getElementById('wire-short-branch'),
+
+        legendVmax: document.getElementById('legend-vmax'),
+        branchCurrentReadout: document.getElementById('branch-current-readout'),
+
+        readVab: document.getElementById('read-vab'),
+        readVabSub: document.getElementById('read-vab-sub'),
+        readIl: document.getElementById('read-il'),
+        readIlSub: document.getElementById('read-il-sub'),
+        lblAmeterSym: document.getElementById('lbl-ameter-sym'),
+        cardOhmmeter: document.getElementById('card-ohmmeter'),
+        lblOhmTitle: document.getElementById('lbl-ohm-title'),
+        readRab: document.getElementById('read-rab'),
+        readRabSub: document.getElementById('read-rab-sub'),
+        readVth: document.getElementById('read-vth'),
+        readRth: document.getElementById('read-rth'),
+        readIn: document.getElementById('read-in'),
+
+        obsTbody: document.getElementById('obs-tbody'),
+        btnRecord: document.getElementById('btn-record'),
+        btnAddManual: document.getElementById('btn-add-manual'),
+        btnTogglePaste: document.getElementById('btn-toggle-paste'),
+        btnExportCsv: document.getElementById('btn-export-csv'),
+        btnClearTable: document.getElementById('btn-clear-table'),
+        pastePanel: document.getElementById('paste-panel'),
+        pasteTextarea: document.getElementById('paste-textarea'),
+        btnCancelPaste: document.getElementById('btn-cancel-paste'),
+        btnImportPaste: document.getElementById('btn-import-paste'),
+
+        mmGraph: document.getElementById('mm-graph'),
+        btnDownloadPng: document.getElementById('btn-download-png'),
+        graphSlope: document.getElementById('graph-slope'),
+        graphYint: document.getElementById('graph-yint'),
+        graphXint: document.getElementById('graph-xint'),
+
+        btnResetLab: document.getElementById('btn-reset-lab'),
+        dotsLayer: document.getElementById('current-dots-layer'),
+        toast: document.getElementById('toast'),
+        toastMsg: document.getElementById('toast-msg'),
+        toastAction: document.getElementById('toast-action')
+      };
+
+      // Formatting Helpers
+      function fmtOhms(val) {
+        if (!isFinite(val)) return '∞ Ω';
+        if (val >= 1000) return (val / 1000).toFixed(2) + ' kΩ';
+        return val.toFixed(1) + ' Ω';
+      }
+
+      function fmtOhmsCompact(val) {
+        if (!isFinite(val)) return '∞';
+        if (val >= 1000) return (val / 1000).toFixed(2) + 'kΩ';
+        return val.toFixed(0) + 'Ω';
+      }
+
+      function showToast(msg, actionLabel, actionCb) {
+        els.toastMsg.textContent = msg;
+        if (actionLabel && actionCb) {
+          els.toastAction.textContent = actionLabel;
+          els.toastAction.style.display = 'inline-flex';
+          els.toastAction.onclick = function () {
+            actionCb();
+            els.toast.classList.remove('show');
+          };
+        } else {
+          els.toastAction.style.display = 'none';
+          els.toastAction.onclick = null;
+        }
+        els.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          els.toast.classList.remove('show');
+        }, 4200);
+      }
+
+      // Voltage to Color Mapper
+      function voltageColor(v, maxV) {
+        if (maxV <= 0.01 || v <= 0.01) return '#475569';
+        const ratio = Math.max(0, Math.min(1, v / maxV));
+        // Smooth 4-stop interpolation: #475569 -> #38bdf8 -> #22d3ee -> #10b981 -> #f59e0b
+        const stops = [
+          [71, 85, 105],   // 0.00
+          [56, 189, 248],  // 0.30
+          [34, 211, 238],  // 0.55
+          [16, 185, 129],  // 0.80
+          [245, 158, 11]   // 1.00
+        ];
+        const pos = ratio * (stops.length - 1);
+        const i = Math.min(stops.length - 2, Math.floor(pos));
+        const f = pos - i;
+        const r = Math.round(stops[i][0] + (stops[i + 1][0] - stops[i][0]) * f);
+        const g = Math.round(stops[i][1] + (stops[i + 1][1] - stops[i][1]) * f);
+        const b = Math.round(stops[i][2] + (stops[i + 1][2] - stops[i][2]) * f);
+        return 'rgb(' + r + ',' + g + ',' + b + ')';
+      }
+
+      // Exact Circuit Solver
+      function solveCircuit() {
+        const Vin = Math.max(0, Number(state.vin) || 0);
+        const R1 = Math.max(0.1, Number(state.r1) || 1);
+        const R2 = Math.max(0.1, Number(state.r2) || 1);
+        const R3 = Math.max(0.1, Number(state.r3) || 1);
+        const RL = Math.max(0.1, Number(state.rl) || 1);
+
+        // Equivalent Parameters
+        const Vth = Vin * (R2 / (R1 + R2));
+        const Rth = R3 + ((R1 * R2) / (R1 + R2));
+        const IN_A = Vth / Rth; // Amperes
+        const IN_mA = IN_A * 1000;
+
+        let isSourceActive = true;
+        if (state.mode === 'original' && state.sourceState === 'deactivated') {
+          isSourceActive = false;
+        }
+
+        let V_node1 = Vin;
+        let V_M = 0;
+        let V_AB = 0;
+        let I1_mA = 0;
+        let I2_mA = 0;
+        let I3_mA = 0;
+        let IL_mA = 0;
+        let I_RN_mA = 0;
+        let R_AB = Rth;
+
+        if (!isSourceActive) {
+          // Source Shorted (measuring Rth across A-B)
+          V_node1 = 0;
+          V_M = 0;
+          V_AB = 0;
+          I1_mA = 0;
+          I2_mA = 0;
+          I3_mA = 0;
+          IL_mA = 0;
+          if (state.termState === 'open') {
+            R_AB = Rth;
+          } else if (state.termState === 'load') {
+            R_AB = (Rth * RL) / (Rth + RL);
+          } else {
+            R_AB = 0;
+          }
+        } else {
+          // Active circuit
+          if (state.termState === 'open') {
+            IL_mA = 0;
+            V_AB = Vth;
+            I3_mA = 0;
+            I1_mA = (Vin / (R1 + R2)) * 1000;
+            I2_mA = I1_mA;
+            V_M = Vth;
+            I_RN_mA = IN_mA;
+            R_AB = Infinity;
+          } else if (state.termState === 'load') {
+            const IL_A = Vth / (Rth + RL);
+            IL_mA = IL_A * 1000;
+            V_AB = IL_A * RL;
+            I3_mA = IL_mA;
+            V_M = V_AB + IL_A * R3;
+            I2_mA = (V_M / R2) * 1000;
+            I1_mA = I2_mA + I3_mA;
+            I_RN_mA = IN_mA - IL_mA;
+            R_AB = RL;
+          } else {
+            // Short Circuit
+            const ISC_A = Vth / Rth;
+            IL_mA = ISC_A * 1000;
+            V_AB = 0;
+            I3_mA = IL_mA;
+            V_M = ISC_A * R3;
+            I2_mA = (V_M / R2) * 1000;
+            I1_mA = I2_mA + I3_mA;
+            I_RN_mA = 0;
+            R_AB = 0;
+          }
+        }
+
+        return {
+          Vin, R1, R2, R3, RL,
+          Vth, Rth, IN_mA,
+          isSourceActive,
+          V_node1, V_M, V_AB,
+          I1_mA, I2_mA, I3_mA, IL_mA, I_RN_mA,
+          R_AB
+        };
+      }
+
+      // Sync UI Inputs
+      function syncResistorSelect(selectEl, val) {
+        const match = E12_PRESETS.indexOf(Number(val)) !== -1;
+        selectEl.value = match ? String(Number(val)) : 'custom';
+      }
+
+      // Update Schematic & Readouts
+      function updateAll() {
+        const res = solveCircuit();
+
+        // Update component badges & formulas
+        els.vinBadge.textContent = res.Vin.toFixed(1) + ' V';
+        els.r1Badge.textContent = fmtOhms(res.R1);
+        els.r2Badge.textContent = fmtOhms(res.R2);
+        els.r3Badge.textContent = fmtOhms(res.R3);
+        els.rlBadge.textContent = fmtOhms(res.RL);
+
+        els.eqVth.textContent = res.Vth.toFixed(3) + ' V';
+        els.eqRth.textContent = res.Rth.toFixed(1) + ' Ω';
+        els.eqIn.textContent = res.IN_mA.toFixed(3) + ' mA';
+
+        // Mode Tabs & Layer visibility
+        els.modeTabs.forEach(function (tab) {
+          const active = tab.dataset.mode === state.mode;
+          tab.classList.toggle('active', active);
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        els.layerOriginal.style.display = state.mode === 'original' ? '' : 'none';
+        els.layerThevenin.style.display = state.mode === 'thevenin' ? '' : 'none';
+        els.layerNorton.style.display = state.mode === 'norton' ? '' : 'none';
+
+        // Source Switch Pills (enabled only in Original T-Network)
+        const inOrig = state.mode === 'original';
+        els.srcPills.forEach(function (btn) {
+          btn.disabled = !inOrig;
+          const active = inOrig ? (btn.dataset.src === state.sourceState) : (btn.dataset.src === 'active');
+          btn.classList.remove('active', 'active-amber');
+          if (active) {
+            btn.classList.add(btn.dataset.src === 'deactivated' ? 'active-amber' : 'active');
+          }
+        });
+        els.srcSwitchPillsWrap.style.opacity = inOrig ? '1' : '0.45';
+
+        // Terminal A-B Pills
+        els.termPills.forEach(function (btn) {
+          btn.classList.remove('active', 'active-amber');
+          if (btn.dataset.term === state.termState) {
+            btn.classList.add(state.termState === 'short' ? 'active-amber' : 'active');
+          }
+        });
+
+        // SVG Switch Blades
+        if (state.sourceState === 'active') {
+          els.srcSwBlade.setAttribute('x2', '112');
+          els.srcSwBlade.setAttribute('y2', '80');
+          els.srcSwBlade.setAttribute('stroke', '#10b981');
+          els.srcSwTag.textContent = 'Vin ON';
+          els.srcSwTag.setAttribute('fill', '#10b981');
+        } else {
+          els.srcSwBlade.setAttribute('x2', '122');
+          els.srcSwBlade.setAttribute('y2', '115');
+          els.srcSwBlade.setAttribute('stroke', '#f59e0b');
+          els.srcSwTag.textContent = 'SHORTED';
+          els.srcSwTag.setAttribute('fill', '#f59e0b');
+        }
+
+        if (state.termState === 'open') {
+          els.termSwBlade.setAttribute('x2', '592');
+          els.termSwBlade.setAttribute('y2', '48');
+          els.termSwBlade.setAttribute('stroke', '#38bdf8');
+        } else if (state.termState === 'load') {
+          els.termSwBlade.setAttribute('x2', '596');
+          els.termSwBlade.setAttribute('y2', '80');
+          els.termSwBlade.setAttribute('stroke', '#10b981');
+        } else {
+          els.termSwBlade.setAttribute('x2', '592');
+          els.termSwBlade.setAttribute('y2', '118');
+          els.termSwBlade.setAttribute('stroke', '#f59e0b');
+        }
+
+        // SVG Component Labels
+        els.svgLblVin.textContent = res.Vin.toFixed(1) + ' V';
+        els.svgLblR1.textContent = ' ' + fmtOhmsCompact(res.R1);
+        els.svgLblR2.textContent = fmtOhmsCompact(res.R2);
+        els.svgLblR3.textContent = ' ' + fmtOhmsCompact(res.R3);
+        els.svgLblRl.textContent = fmtOhmsCompact(res.RL);
+        els.svgLblVth.textContent = res.Vth.toFixed(2) + ' V';
+        els.svgLblRth.textContent = ' ' + fmtOhmsCompact(res.Rth);
+        els.svgLblIn.textContent = res.IN_mA.toFixed(2) + ' mA';
+        els.svgLblRn.textContent = fmtOhmsCompact(res.Rth);
+
+        // Voltage-Coded Wires
+        const maxV = Math.max(res.Vin, res.Vth, 1);
+        const cGnd = '#475569';
+        const cVin = voltageColor(res.Vin, maxV);
+        const cNode1 = voltageColor(res.V_node1, maxV);
+        const cNodeM = voltageColor(res.V_M, maxV);
+        const cNodeA = voltageColor(res.V_AB, maxV);
+
+        els.wireGndMain.setAttribute('stroke', cGnd);
+        els.wireOrigVin.setAttribute('stroke', cVin);
+        els.wireOrigShortGnd.setAttribute('stroke', cGnd);
+        els.wireOrigSwR1.setAttribute('stroke', cNode1);
+        els.wireOrigR1M.setAttribute('stroke', cNodeM);
+        els.wireOrigMR2t.setAttribute('stroke', cNodeM);
+        els.wireOrigR2bGnd.setAttribute('stroke', cGnd);
+        els.wireOrigMR3.setAttribute('stroke', cNodeM);
+        els.wireOrigR3A.setAttribute('stroke', cNodeA);
+
+        const cThLeft = voltageColor(res.Vth, maxV);
+        els.wireThLeft.setAttribute('stroke', cThLeft);
+        els.wireThRight.setAttribute('stroke', cNodeA);
+
+        els.wireNoTop.setAttribute('stroke', cNodeA);
+        els.wireNoRnTop.setAttribute('stroke', cNodeA);
+        els.wireNoRnBot.setAttribute('stroke', cGnd);
+
+        els.wireOutASw.setAttribute('stroke', cNodeA);
+        els.wireLoadTop.setAttribute('stroke', state.termState === 'load' ? cNodeA : '#334155');
+        els.wireLoadBot.setAttribute('stroke', state.termState === 'load' ? cGnd : '#334155');
+        els.wireShortBranch.setAttribute('stroke', state.termState === 'short' ? cGnd : '#334155');
+
+        els.legendVmax.textContent = res.Vin.toFixed(1) + ' V';
+
+        // SVG Meters & Digital Instrument Cards
+        if (!res.isSourceActive) {
+          // Virtual Ohmmeter active across A-B
+          els.svgVmeterRing.setAttribute('stroke', '#f59e0b');
+          els.svgVmeterSym.setAttribute('fill', '#f59e0b');
+          els.svgVmeterSym.textContent = 'Ω';
+          els.svgVmeterRead.textContent = isFinite(res.R_AB) ? fmtOhmsCompact(res.R_AB) : '∞';
+          els.svgAmeterRead.textContent = '0.00mA';
+
+          els.readVab.textContent = '0.000 V';
+          els.readVabSub.textContent = 'Source Shorted';
+          els.readIl.textContent = '0.000 mA';
+          els.lblAmeterSym.textContent = 'I_L';
+          els.readIlSub.textContent = 'Source Deactivated';
+
+          els.cardOhmmeter.classList.add('ohm-active');
+          els.lblOhmTitle.textContent = 'Ohmmeter R_AB';
+          els.readRab.textContent = fmtOhms(res.R_AB);
+          els.readRabSub.textContent = state.termState === 'open'
+            ? 'Exact R_th Measured!'
+            : 'Open A–B to read R_th';
+        } else {
+          els.svgVmeterRing.setAttribute('stroke', '#22d3ee');
+          els.svgVmeterSym.setAttribute('fill', '#22d3ee');
+          els.svgVmeterSym.textContent = 'V';
+          els.svgVmeterRead.textContent = res.V_AB.toFixed(2) + 'V';
+          els.svgAmeterRead.textContent = res.IL_mA.toFixed(2) + 'mA';
+
+          els.readVab.textContent = res.V_AB.toFixed(3) + ' V';
+          els.readIl.textContent = res.IL_mA.toFixed(3) + ' mA';
+          els.cardOhmmeter.classList.remove('ohm-active');
+
+          if (state.termState === 'open') {
+            els.readVabSub.textContent = 'Open-Circuit (V_th)';
+            els.lblAmeterSym.innerHTML = 'I<sub>L</sub>';
+            els.readIlSub.textContent = 'Open Circuit (0 mA)';
+            els.lblOhmTitle.textContent = 'Terminal R_AB';
+            els.readRab.textContent = '∞ Ω';
+            els.readRabSub.textContent = 'Load Disconnected';
+          } else if (state.termState === 'load') {
+            els.readVabSub.textContent = 'Across Load R_L';
+            els.lblAmeterSym.innerHTML = 'I<sub>L</sub>';
+            els.readIlSub.textContent = 'Load Current';
+            els.lblOhmTitle.textContent = 'Active Load R_L';
+            els.readRab.textContent = fmtOhms(res.RL);
+            els.readRabSub.textContent = 'Decade Box Setting';
+          } else {
+            els.readVabSub.textContent = 'Shorted (0 V)';
+            els.lblAmeterSym.innerHTML = 'I<sub>SC</sub>';
+            els.readIlSub.textContent = 'Short-Circuit (I_N)';
+            els.lblOhmTitle.textContent = 'Terminal R_AB';
+            els.readRab.textContent = '0.0 Ω';
+            els.readRabSub.textContent = 'Terminals A–B Shorted';
+          }
+        }
+
+        els.readVth.textContent = res.Vth.toFixed(3) + ' V';
+        els.readRth.textContent = res.Rth.toFixed(1) + ' Ω';
+        els.readIn.textContent = res.IN_mA.toFixed(3) + ' mA';
+
+        // Branch Current Summary
+        if (state.mode === 'original') {
+          els.branchCurrentReadout.textContent =
+            'I₁ = ' + res.I1_mA.toFixed(2) + ' mA · I₂ = ' + res.I2_mA.toFixed(2) + ' mA · I₃ = ' + res.I3_mA.toFixed(2) + ' mA';
+        } else if (state.mode === 'thevenin') {
+          els.branchCurrentReadout.textContent =
+            'I_th = ' + res.IL_mA.toFixed(2) + ' mA (identical to Original I₃)';
+        } else {
+          els.branchCurrentReadout.textContent =
+            'I_N = ' + res.IN_mA.toFixed(2) + ' mA · I_RN = ' + res.I_RN_mA.toFixed(2) + ' mA · I_L = ' + res.IL_mA.toFixed(2) + ' mA';
+        }
+
+        // Update Graph Stats & Redraw Graph
+        els.graphSlope.textContent = '−' + res.Rth.toFixed(1) + ' Ω';
+        els.graphYint.textContent = res.Vth.toFixed(3) + ' V';
+        els.graphXint.textContent = res.IN_mA.toFixed(3) + ' mA';
+
+        rebuildAnimationBranches(res);
+        drawMMGraph(res);
+      }
+
+      // ================= LIGHTWEIGHT CURRENT FLOW ANIMATION =================
+      let animBranches = [];
+      let dotPool = [];
+      let lastAnimTime = performance.now();
+
+      function ensureDotPool(count) {
+        while (dotPool.length < count) {
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('r', '3.3');
+          c.setAttribute('fill', '#22d3ee');
+          c.style.display = 'none';
+          els.dotsLayer.appendChild(c);
+          dotPool.push(c);
+        }
+      }
+
+      function pathLength(pts) {
+        let len = 0;
+        for (let i = 1; i < pts.length; i++) {
+          len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        }
+        return len;
+      }
+
+      function pointOnPolyline(pts, dist) {
+        let rem = dist;
+        for (let i = 1; i < pts.length; i++) {
+          const dx = pts[i][0] - pts[i - 1][0];
+          const dy = pts[i][1] - pts[i - 1][1];
+          const seg = Math.hypot(dx, dy);
+          if (rem <= seg || i === pts.length - 1) {
+            const t = seg > 0 ? rem / seg : 0;
+            return [pts[i - 1][0] + dx * t, pts[i - 1][1] + dy * t];
+          }
+          rem -= seg;
+        }
+        return pts[0];
+      }
+
+      function rebuildAnimationBranches(res) {
+        const branches = [];
+        const outputPts = state.termState === 'load'
+          ? [[465, 80], [670, 80], [670, 260], [465, 260]]
+          : (state.termState === 'short'
+              ? [[465, 80], [592, 80], [592, 260], [465, 260]]
+              : null);
+
+        if (state.mode === 'original') {
+          if (res.isSourceActive) {
+            branches.push({
+              pts: [[80, 260], [80, 80], [305, 80]],
+              current: res.I1_mA,
+              color: '#22d3ee',
+              count: 5
+            });
+            branches.push({
+              pts: [[305, 80], [305, 260], [80, 260]],
+              current: res.I2_mA,
+              color: '#38bdf8',
+              count: 4
+            });
+            if (outputPts && res.I3_mA > 0.001) {
+              branches.push({
+                pts: [[305, 80], [465, 80]].concat(outputPts.slice(1), [[305, 260]]),
+                current: res.I3_mA,
+                color: '#10b981',
+                count: 6
+              });
+            }
+          }
+        } else if (state.mode === 'thevenin') {
+          if (outputPts && res.IL_mA > 0.001) {
+            branches.push({
+              pts: [[145, 260], [145, 80], [465, 80]].concat(outputPts.slice(1), [[145, 260]]),
+              current: res.IL_mA,
+              color: '#10b981',
+              count: 9
+            });
+          }
+        } else {
+          // Norton
+          if (res.IN_mA > 0.001) {
+            branches.push({
+              pts: [[145, 260], [145, 80], [305, 80]],
+              current: res.IN_mA,
+              color: '#22d3ee',
+              count: 4
+            });
+          }
+          if (res.I_RN_mA > 0.001) {
+            branches.push({
+              pts: [[305, 80], [305, 260], [145, 260]],
+              current: res.I_RN_mA,
+              color: '#38bdf8',
+              count: 4
+            });
+          }
+          if (outputPts && res.IL_mA > 0.001) {
+            branches.push({
+              pts: [[305, 80], [465, 80]].concat(outputPts.slice(1), [[145, 260]]),
+              current: res.IL_mA,
+              color: '#10b981',
+              count: 6
+            });
+          }
+        }
+
+        // Preserve phase seamlessly if branch count matches
+        const prevPhases = animBranches.map(b => b.phase || 0);
+        animBranches = branches.map(function (b, idx) {
+          return {
+            pts: b.pts,
+            len: pathLength(b.pts),
+            current: b.current,
+            color: b.color,
+            count: b.count,
+            phase: prevPhases[idx] || 0
+          };
+        });
+
+        const totalDots = animBranches.reduce((acc, b) => acc + b.count, 0);
+        ensureDotPool(totalDots);
+      }
+
+      function animateDots(now) {
+        const dt = Math.min(0.05, (now - lastAnimTime) / 1000);
+        lastAnimTime = now;
+
+        let dotIdx = 0;
+        for (let i = 0; i < animBranches.length; i++) {
+          const b = animBranches[i];
+          // Map current (mA) to pleasant pixel speed (25 to 170 px/s)
+          const speed = b.current > 0.001
+            ? Math.min(180, 18 + Math.sqrt(b.current) * 32)
+            : 0;
+          b.phase = (b.phase + speed * dt) % b.len;
+
+          for (let j = 0; j < b.count; j++) {
+            const d = (b.phase + (j * b.len) / b.count) % b.len;
+            const pos = pointOnPolyline(b.pts, d);
+            const dot = dotPool[dotIdx++];
+            dot.setAttribute('cx', pos[0].toFixed(1));
+            dot.setAttribute('cy', pos[1].toFixed(1));
+            dot.setAttribute('fill', b.color);
+            dot.style.display = speed > 0 ? '' : 'none';
+          }
+        }
+
+        for (let k = dotIdx; k < dotPool.length; k++) {
+          dotPool[k].style.display = 'none';
+        }
+
+        requestAnimationFrame(animateDots);
+      }
+
+      // ================= OBSERVATION TABLE LOGIC =================
+      function computeTheoIL(rlVal) {
+        const Vin = Math.max(0, Number(state.vin) || 0);
+        const R1 = Math.max(0.1, Number(state.r1) || 1);
+        const R2 = Math.max(0.1, Number(state.r2) || 1);
+        const R3 = Math.max(0.1, Number(state.r3) || 1);
+        const Vth = Vin * (R2 / (R1 + R2));
+        const Rth = R3 + ((R1 * R2) / (R1 + R2));
+        if (!isFinite(rlVal)) return 0;
+        return (Vth / (Rth + Math.max(0, rlVal))) * 1000;
+      }
+
+      function calcErrorStr(obsIL, theoIL) {
+        if (!isFinite(obsIL) || !isFinite(theoIL)) return '—';
+        if (Math.abs(theoIL) < 1e-6) {
+          return Math.abs(obsIL) < 1e-4 ? '0.00%' : '—';
+        }
+        const err = (Math.abs(obsIL - theoIL) / Math.abs(theoIL)) * 100;
+        return err.toFixed(2) + '%';
+      }
+
+      function renderTable() {
+        const tbody = els.obsTbody;
+        tbody.innerHTML = '';
+
+        if (rows.length === 0) {
+          const tr = document.createElement('tr');
+          tr.className = 'empty-row';
+          tr.innerHTML = '<td colspan="8">No observations logged yet. Vary <strong>R<sub>L</sub></strong> and click <strong>+ Record Reading</strong>, or enter real lab data manually.</td>';
+          tbody.appendChild(tr);
+          return;
+        }
+
+        rows.forEach(function (row, idx) {
+          const tr = document.createElement('tr');
+
+          // #
+          const tdIdx = document.createElement('td');
+          tdIdx.className = 'cell-idx';
+          tdIdx.textContent = String(idx + 1);
+          tr.appendChild(tdIdx);
+
+          // Mode
+          tr.appendChild(makeEditableCell(row.mode, 'mode-input', function (val) {
+            row.mode = val;
+          }));
+
+          // RL
+          tr.appendChild(makeEditableCell(row.rlStr, '', function (val) {
+            row.rlStr = val;
+            const parsedRL = parseRLValue(val);
+            if (parsedRL !== null) {
+              const theo = computeTheoIL(parsedRL);
+              row.theoIL = theo.toFixed(3);
+              const obsIL = parseFloat(row.obsIL);
+              if (isFinite(obsIL)) {
+                row.errStr = calcErrorStr(obsIL, theo);
+              }
+              renderTable();
+              drawMMGraph(solveCircuit());
+            }
+          }, 'decimal'));
+
+          // Observed VL
+          tr.appendChild(makeEditableCell(row.obsVL, '', function (val) {
+            row.obsVL = val;
+            drawMMGraph(solveCircuit());
+          }, 'decimal'));
+
+          // Observed IL
+          tr.appendChild(makeEditableCell(row.obsIL, '', function (val) {
+            row.obsIL = val;
+            const obsIL = parseFloat(val);
+            const theo = parseFloat(row.theoIL);
+            if (isFinite(obsIL) && isFinite(theo)) {
+              row.errStr = calcErrorStr(obsIL, theo);
+              renderTable();
+            }
+            drawMMGraph(solveCircuit());
+          }, 'decimal'));
+
+          // Theoretical IL
+          tr.appendChild(makeEditableCell(row.theoIL, '', function (val) {
+            row.theoIL = val;
+            const obsIL = parseFloat(row.obsIL);
+            const theo = parseFloat(val);
+            if (isFinite(obsIL) && isFinite(theo)) {
+              row.errStr = calcErrorStr(obsIL, theo);
+              renderTable();
+            }
+          }, 'decimal'));
+
+          // % Error
+          tr.appendChild(makeEditableCell(row.errStr, '', function (val) {
+            row.errStr = val;
+          }));
+
+          // Delete button
+          const tdDel = document.createElement('td');
+          tdDel.style.textAlign = 'center';
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'del-row-btn';
+          delBtn.title = 'Delete Row';
+          delBtn.textContent = '×';
+          delBtn.addEventListener('click', function () {
+            rows.splice(idx, 1);
+            renderTable();
+            drawMMGraph(solveCircuit());
+          });
+          tdDel.appendChild(delBtn);
+          tr.appendChild(tdDel);
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      function makeEditableCell(value, extraClass, onCommit, inputMode) {
+        const td = document.createElement('td');
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'cell-input' + (extraClass ? ' ' + extraClass : '');
+        input.value = value;
+        if (inputMode) input.setAttribute('inputmode', inputMode);
+        input.addEventListener('change', function () {
+          onCommit(input.value.trim());
+        });
+        input.addEventListener('input', function () {
+          // Real-time graph update for VL / IL edits
+          if (onCommit && (inputMode === 'decimal')) {
+            // Keep value synced in state without full re-render stealing focus
+            const tr = td.parentElement;
+            const tbody = tr && tr.parentElement;
+            if (tbody) {
+              const rowIdx = Array.prototype.indexOf.call(tbody.children, tr);
+              const colIdx = Array.prototype.indexOf.call(tr.children, td);
+              if (rows[rowIdx]) {
+                if (colIdx === 3) rows[rowIdx].obsVL = input.value;
+                if (colIdx === 4) rows[rowIdx].obsIL = input.value;
+                drawMMGraph(solveCircuit());
+              }
+            }
+          }
+        });
+        td.appendChild(input);
+        return td;
+      }
+
+      function parseRLValue(str) {
+        const s = String(str).trim().toLowerCase();
+        if (s === '∞' || s.includes('open') || s.includes('inf')) return Infinity;
+        if (s.includes('short')) return 0;
+        const num = parseFloat(s);
+        return isFinite(num) ? num : null;
+      }
+
+      function modeLabel() {
+        if (state.mode === 'original') return 'Original T-Net';
+        if (state.mode === 'thevenin') return 'Thevenin Eq.';
+        return 'Norton Eq.';
+      }
+
+      function recordCurrentReading() {
+        const res = solveCircuit();
+        if (!res.isSourceActive) {
+          showToast('Source is deactivated (measuring Rth). Reactivate Vin to log V–I load readings.');
+          return;
+        }
+
+        let rlStr = String(Math.round(res.RL));
+        let theoIL = (res.Vth / (res.Rth + res.RL)) * 1000;
+        if (state.termState === 'open') {
+          rlStr = '∞ (Open)';
+          theoIL = 0;
+        } else if (state.termState === 'short') {
+          rlStr = '0 (Short)';
+          theoIL = res.IN_mA;
+        }
+
+        const obsVL = res.V_AB.toFixed(3);
+        const obsIL = res.IL_mA.toFixed(3);
+        const theoStr = theoIL.toFixed(3);
+        const errStr = calcErrorStr(res.IL_mA, theoIL);
+
+        rows.push({
+          mode: modeLabel(),
+          rlStr: rlStr,
+          obsVL: obsVL,
+          obsIL: obsIL,
+          theoIL: theoStr,
+          errStr: errStr
+        });
+
+        renderTable();
+        drawMMGraph(res);
+      }
+
+      function addManualRow() {
+        const res = solveCircuit();
+        const rlVal = Math.round(res.RL);
+        const theo = computeTheoIL(rlVal);
+        rows.push({
+          mode: 'Manual Bench',
+          rlStr: String(rlVal),
+          obsVL: '',
+          obsIL: '',
+          theoIL: theo.toFixed(3),
+          errStr: '—'
+        });
+        renderTable();
+        const lastRow = els.obsTbody.lastElementChild;
+        if (lastRow) {
+          const vlInput = lastRow.children[3] && lastRow.children[3].querySelector('input');
+          if (vlInput) vlInput.focus();
+        }
+      }
+
+      function importPastedData() {
+        const raw = els.pasteTextarea.value.trim();
+        if (!raw) {
+          showToast('Paste at least one row of data first.');
+          return;
+        }
+        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        let added = 0;
+
+        lines.forEach(function (line) {
+          const parts = line.includes('\t') ? line.split('\t') : line.split(',');
+          const cells = parts.map(c => c.trim());
+          if (cells.length < 3) return;
+
+          // Skip header lines
+          const firstNum = parseFloat(cells[0]);
+          const secondNum = parseFloat(cells[1]);
+          if (!isFinite(firstNum) && !isFinite(secondNum)) return;
+
+          if (isFinite(firstNum)) {
+            // Format: RL, VL, IL [, Theo_IL, %Error]
+            const rl = firstNum;
+            const vl = parseFloat(cells[1]);
+            const il = parseFloat(cells[2]);
+            if (!isFinite(vl) || !isFinite(il)) return;
+            const theo = cells[3] && isFinite(parseFloat(cells[3]))
+              ? parseFloat(cells[3])
+              : computeTheoIL(rl);
+            const errStr = cells[4] ? cells[4] : calcErrorStr(il, theo);
+            rows.push({
+              mode: 'Manual Bench',
+              rlStr: String(rl),
+              obsVL: vl.toFixed(3),
+              obsIL: il.toFixed(3),
+              theoIL: theo.toFixed(3),
+              errStr: errStr
+            });
+            added++;
+          } else if (cells.length >= 4) {
+            // Format: Mode, RL, VL, IL [, Theo_IL, %Error]
+            const mode = cells[0] || 'Manual Bench';
+            const rlParsed = parseRLValue(cells[1]);
+            const vl = parseFloat(cells[2]);
+            const il = parseFloat(cells[3]);
+            if (!isFinite(vl) || !isFinite(il)) return;
+            const theo = cells[4] && isFinite(parseFloat(cells[4]))
+              ? parseFloat(cells[4])
+              : (rlParsed !== null ? computeTheoIL(rlParsed) : il);
+            const errStr = cells[5] ? cells[5] : calcErrorStr(il, theo);
+            rows.push({
+              mode: mode,
+              rlStr: cells[1],
+              obsVL: vl.toFixed(3),
+              obsIL: il.toFixed(3),
+              theoIL: theo.toFixed(3),
+              errStr: errStr
+            });
+            added++;
+          }
+        });
+
+        if (added > 0) {
+          els.pastePanel.classList.remove('open');
+          els.pasteTextarea.value = '';
+          renderTable();
+          drawMMGraph(solveCircuit());
+          showToast('Imported ' + added + ' observation row(s) & updated graph.');
+        } else {
+          showToast('Could not parse rows. Use format: RL, VL, IL (tab or comma separated).');
+        }
+      }
+
+      function exportCSV() {
+        if (rows.length === 0) {
+          showToast('Table is empty. Record or add readings before exporting.');
+          return;
+        }
+        const header = ['S.No', 'Circuit Mode', 'RL (Ohm)', 'Observed VL (V)', 'Observed IL (mA)', 'Theoretical IL (mA)', '% Error'];
+        const csvLines = [header.join(',')];
+        rows.forEach(function (r, idx) {
+          const line = [
+            idx + 1,
+            '"' + String(r.mode).replace(/"/g, '""') + '"',
+            '"' + String(r.rlStr).replace(/"/g, '""') + '"',
+            r.obsVL,
+            r.obsIL,
+            r.theoIL,
+            '"' + String(r.errStr).replace(/"/g, '""') + '"'
+          ];
+          csvLines.push(line.join(','));
+        });
+        const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'sem1-exp02-observations.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // ================= AUTHENTIC MILLIMETER GRAPH PAPER =================
+      function niceStep(rawStep) {
+        if (rawStep <= 0 || !isFinite(rawStep)) return 1;
+        const exp = Math.floor(Math.log10(rawStep));
+        const base = Math.pow(10, exp);
+        const frac = rawStep / base;
+        let nice = 1;
+        if (frac <= 1) nice = 1;
+        else if (frac <= 2) nice = 2;
+        else if (frac <= 2.5) nice = 2.5;
+        else if (frac <= 5) nice = 5;
+        else nice = 10;
+        return nice * base;
+      }
+
+      function fmtAxisTick(val) {
+        if (Math.abs(val) < 1e-9) return '0';
+        if (Math.abs(val) >= 100) return val.toFixed(0);
+        if (Math.abs(val) >= 10) return Number(val.toFixed(1)).toString();
+        return Number(val.toFixed(2)).toString();
+      }
+
+      function drawMMGraph(res) {
+        const canvas = els.mmGraph;
+        const ctx = canvas.getContext('2d');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+        const logicalW = 620;
+        const logicalH = 500;
+
+        if (canvas.width !== Math.round(logicalW * dpr) || canvas.height !== Math.round(logicalH * dpr)) {
+          canvas.width = Math.round(logicalW * dpr);
+          canvas.height = Math.round(logicalH * dpr);
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        // Authentic Millimeter Paper Geometry: 1 mm = 5 px
+        // 10 major cm squares wide (100 mm = 500 px), 8 major cm squares tall (80 mm = 400 px)
+        const mm = 5;
+        const colsMajor = 10;
+        const rowsMajor = 8;
+        const plotW = colsMajor * 10 * mm; // 500 px
+        const plotH = rowsMajor * 10 * mm; // 400 px
+        const padLeft = 74;
+        const padTop = 36;
+        const originX = padLeft;
+        const originY = padTop + plotH;
+
+        // 1. Paper Base
+        ctx.fillStyle = '#f4fbf6';
+        ctx.fillRect(0, 0, logicalW, logicalH);
+
+        // 2. Fine 1mm, 5mm, 10mm Millimeter Gridlines
+        const totalMmX = colsMajor * 10;
+        const totalMmY = rowsMajor * 10;
+
+        for (let i = 0; i <= totalMmX; i++) {
+          const x = originX + i * mm;
+          ctx.beginPath();
+          ctx.moveTo(x, padTop);
+          ctx.lineTo(x, originY);
+          if (i % 10 === 0) {
+            ctx.strokeStyle = 'rgba(13, 122, 82, 0.58)';
+            ctx.lineWidth = 1.25;
+          } else if (i % 5 === 0) {
+            ctx.strokeStyle = 'rgba(13, 122, 82, 0.32)';
+            ctx.lineWidth = 0.85;
+          } else {
+            ctx.strokeStyle = 'rgba(13, 122, 82, 0.14)';
+            ctx.lineWidth = 0.5;
+          }
+          ctx.stroke();
+        }
+
+        for (let j = 0; j <= totalMmY; j++) {
+          const y = originY - j * mm;
+          ctx.beginPath();
+          ctx.moveTo(originX, y);
+          ctx.lineTo(originX + plotW, y);
+          if (j % 10 === 0) {
+            ctx.strokeStyle = 'rgba(13, 122, 82, 0.58)';
+            ctx.lineWidth = 1.25;
+          } else if (j % 5 === 0) {
+            ctx.strokeStyle = 'rgba(13, 122, 82, 0.32)';
+            ctx.lineWidth = 0.85;
+          } else {
+            ctx.strokeStyle = 'rgba(13, 122, 82, 0.14)';
+            ctx.lineWidth = 0.5;
+          }
+          ctx.stroke();
+        }
+
+        // Collect Valid User Points (IL, VL)
+        const userPts = [];
+        rows.forEach(function (r, idx) {
+          const il = parseFloat(r.obsIL);
+          const vl = parseFloat(r.obsVL);
+          if (isFinite(il) && isFinite(vl) && il >= 0 && vl >= 0) {
+            userPts.push({ il: il, vl: vl, idx: idx + 1 });
+          }
+        });
+
+        // Compute Nice Auto-Scale
+        let maxI = Math.max(res.IN_mA, 0.5);
+        let maxV = Math.max(res.Vth, 0.5);
+        userPts.forEach(function (p) {
+          if (p.il > maxI) maxI = p.il;
+          if (p.vl > maxV) maxV = p.vl;
+        });
+
+        const stepX = niceStep(maxI / 8.2);
+        const stepY = niceStep(maxV / 6.6);
+        const xMax = stepX * colsMajor;
+        const yMax = stepY * rowsMajor;
+
+        const mapX = (il) => originX + (il / xMax) * plotW;
+        const mapY = (vl) => originY - (vl / yMax) * plotH;
+
+        // 3. Axes Lines & Arrows
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(originX, originY);
+        ctx.lineTo(originX + plotW + 10, originY);
+        ctx.moveTo(originX, originY);
+        ctx.lineTo(originX, padTop - 10);
+        ctx.stroke();
+
+        // Arrowheads
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.moveTo(originX + plotW + 14, originY);
+        ctx.lineTo(originX + plotW + 6, originY - 4);
+        ctx.lineTo(originX + plotW + 6, originY + 4);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(originX, padTop - 14);
+        ctx.lineTo(originX - 4, padTop - 6);
+        ctx.lineTo(originX + 4, padTop - 6);
+        ctx.closePath();
+        ctx.fill();
+
+        // 4. Tick Labels
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let i = 0; i <= colsMajor; i++) {
+          const x = originX + i * 10 * mm;
+          const val = i * stepX;
+          ctx.fillText(fmtAxisTick(val), x, originY + 6);
+        }
+
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let j = 0; j <= rowsMajor; j++) {
+          const y = originY - j * 10 * mm;
+          const val = j * stepY;
+          if (j > 0) ctx.fillText(fmtAxisTick(val), originX - 7, y);
+        }
+
+        // Axis Titles
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 12px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Load Current I_L (mA) →', originX + plotW / 2, logicalH - 8);
+
+        ctx.save();
+        ctx.translate(18, padTop + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Load Voltage V_L (V) →', 0, 0);
+        ctx.restore();
+
+        // Graph Header Title
+        ctx.fillStyle = '#065f46';
+        ctx.font = '700 12px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Load Characteristics: V_L vs I_L (Thevenin & Norton Verification)', originX + 6, 10);
+
+        // 5. Theoretical Straight V-I Load Line: (0, Vth) to (IN, 0)
+        if (res.Vth > 0 && res.IN_mA > 0) {
+          const x1 = mapX(0);
+          const y1 = mapY(res.Vth);
+          const x2 = mapX(res.IN_mA);
+          const y2 = mapY(0);
+
+          ctx.save();
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          // Intercept Markers
+          ctx.fillStyle = '#0284c7';
+          ctx.beginPath();
+          ctx.arc(x1, y1, 4, 0, Math.PI * 2);
+          ctx.arc(x2, y2, 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Intercept Labels
+          ctx.font = '700 10px ui-monospace, monospace';
+          ctx.fillStyle = '#0369a1';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('Vth=' + res.Vth.toFixed(2) + 'V', x1 + 7, y1 - 3);
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('IN=' + res.IN_mA.toFixed(2) + 'mA', x2, y2 - 7);
+          ctx.restore();
+        }
+
+        // 6. Plot Recorded Points as Circled Cross Markers (⊙ / ⊕)
+        userPts.forEach(function (p) {
+          const px = mapX(p.il);
+          const py = mapY(p.vl);
+          if (px < originX - 5 || px > originX + plotW + 10 || py < padTop - 10 || py > originY + 5) return;
+
+          ctx.save();
+          ctx.strokeStyle = '#dc2626';
+          ctx.lineWidth = 1.7;
+          ctx.beginPath();
+          ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Crosshair inside circle
+          ctx.beginPath();
+          ctx.moveTo(px - 3.5, py);
+          ctx.lineTo(px + 3.5, py);
+          ctx.moveTo(px, py - 3.5);
+          ctx.lineTo(px, py + 3.5);
+          ctx.stroke();
+
+          ctx.fillStyle = '#991b1b';
+          ctx.beginPath();
+          ctx.arc(px, py, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // 7. Authentic Scale Box & Legend (Top Right of Paper)
+        const boxW = 204;
+        const boxH = 88;
+        const boxX = originX + plotW - boxW - 10;
+        const boxY = padTop + 10;
+
+        ctx.fillStyle = 'rgba(244, 251, 246, 0.94)';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(boxX, boxY, boxW, boxH);
+        ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 10px ui-monospace, monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('SCALE (1 cm = 10 div)', boxX + 8, boxY + 6);
+        ctx.font = '600 9.5px ui-monospace, monospace';
+        ctx.fillText('X: 10 div = ' + fmtAxisTick(stepX) + ' mA', boxX + 8, boxY + 21);
+        ctx.fillText('Y: 10 div = ' + fmtAxisTick(stepY) + ' V', boxX + 8, boxY + 34);
+        ctx.fillStyle = '#0369a1';
+        ctx.fillText('— Theo. Line (Slope: −' + res.Rth.toFixed(0) + 'Ω)', boxX + 8, boxY + 51);
+
+        // Legend symbol for recorded points
+        const mx = boxX + 14;
+        const my = boxY + 71;
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(mx, my, 4.2, 0, Math.PI * 2);
+        ctx.moveTo(mx - 2.8, my);
+        ctx.lineTo(mx + 2.8, my);
+        ctx.moveTo(mx, my - 2.8);
+        ctx.lineTo(mx, my + 2.8);
+        ctx.stroke();
+
+        ctx.fillStyle = '#991b1b';
+        ctx.fillText('Observed Readings (' + userPts.length + ')', boxX + 24, boxY + 66);
+
+        ctx.restore();
+      }
+
+      // ================= EVENT BINDINGS =================
+      // Vin
+      els.vinRange.addEventListener('input', function () {
+        state.vin = parseFloat(this.value);
+        els.vinNum.value = state.vin;
+        updateAll();
+      });
+      els.vinNum.addEventListener('input', function () {
+        let v = parseFloat(this.value);
+        if (!isFinite(v)) return;
+        v = Math.max(0, Math.min(15, v));
+        state.vin = v;
+        els.vinRange.value = v;
+        updateAll();
+      });
+      els.vinNum.addEventListener('change', function () {
+        let v = parseFloat(this.value);
+        if (!isFinite(v)) v = DEFAULTS.vin;
+        v = Math.max(0, Math.min(15, v));
+        state.vin = v;
+        this.value = v;
+        els.vinRange.value = v;
+        updateAll();
+      });
+
+      // Helper for R1, R2, R3
+      function bindResistor(key, selectEl, numEl) {
+        selectEl.addEventListener('change', function () {
+          if (this.value !== 'custom') {
+            const val = parseFloat(this.value);
+            state[key] = val;
+            numEl.value = val;
+            updateAll();
+          } else {
+            numEl.focus();
+          }
+        });
+        numEl.addEventListener('input', function () {
+          const val = parseFloat(this.value);
+          if (!isFinite(val) || val <= 0) return;
+          state[key] = val;
+          syncResistorSelect(selectEl, val);
+          updateAll();
+        });
+        numEl.addEventListener('change', function () {
+          let val = parseFloat(this.value);
+          if (!isFinite(val) || val < 1) val = 100;
+          state[key] = val;
+          this.value = val;
+          syncResistorSelect(selectEl, val);
+          updateAll();
+        });
+      }
+
+      bindResistor('r1', els.r1Select, els.r1Num);
+      bindResistor('r2', els.r2Select, els.r2Num);
+      bindResistor('r3', els.r3Select, els.r3Num);
+
+      // RL
+      els.rlRange.addEventListener('input', function () {
+        state.rl = parseFloat(this.value);
+        els.rlNum.value = state.rl;
+        updateAll();
+      });
+      els.rlNum.addEventListener('input', function () {
+        let val = parseFloat(this.value);
+        if (!isFinite(val) || val <= 0) return;
+        state.rl = Math.max(100, Math.min(5000, val));
+        els.rlRange.value = state.rl;
+        updateAll();
+      });
+      els.rlNum.addEventListener('change', function () {
+        let val = parseFloat(this.value);
+        if (!isFinite(val)) val = DEFAULTS.rl;
+        val = Math.max(100, Math.min(5000, val));
+        state.rl = val;
+        this.value = val;
+        els.rlRange.value = val;
+        updateAll();
+      });
+
+      // Mode Tabs
+      els.modeTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          state.mode = this.dataset.mode;
+          updateAll();
+        });
+      });
+
+      // Source State Switch (Pills + SVG Click)
+      function setSourceState(next) {
+        if (state.mode !== 'original') return;
+        state.sourceState = next;
+        if (next === 'deactivated') {
+          // Auto-open A-B so Ohmmeter immediately measures exact Rth
+          state.termState = 'open';
+          showToast('Source Shorted: Virtual Ohmmeter across A–B reads exact Rth.');
+        }
+        updateAll();
+      }
+
+      els.srcPills.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setSourceState(this.dataset.src);
+        });
+      });
+
+      els.svgSrcSwitch.addEventListener('click', function () {
+        setSourceState(state.sourceState === 'active' ? 'deactivated' : 'active');
+      });
+      els.svgSrcSwitch.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setSourceState(state.sourceState === 'active' ? 'deactivated' : 'active');
+        }
+      });
+
+      // Terminal A-B 3-State Switch (Pills + SVG Click)
+      function setTermState(next) {
+        state.termState = next;
+        updateAll();
+      }
+
+      els.termPills.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setTermState(this.dataset.term);
+        });
+      });
+
+      function bindSvgTermTarget(el, targetState) {
+        el.addEventListener('click', function () {
+          setTermState(targetState);
+        });
+        el.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setTermState(targetState);
+          }
+        });
+      }
+
+      bindSvgTermTarget(els.swTargetOpen, 'open');
+      bindSvgTermTarget(els.swTargetLoad, 'load');
+      bindSvgTermTarget(els.swTargetShort, 'short');
+
+      // Table Controls
+      els.btnRecord.addEventListener('click', recordCurrentReading);
+      els.btnAddManual.addEventListener('click', addManualRow);
+
+      els.btnTogglePaste.addEventListener('click', function () {
+        els.pastePanel.classList.toggle('open');
+        if (els.pastePanel.classList.contains('open')) {
+          els.pasteTextarea.focus();
+        }
+      });
+      els.btnCancelPaste.addEventListener('click', function () {
+        els.pastePanel.classList.remove('open');
+      });
+      els.btnImportPaste.addEventListener('click', importPastedData);
+
+      els.btnExportCsv.addEventListener('click', exportCSV);
+
+      els.btnClearTable.addEventListener('click', function () {
+        if (rows.length === 0) return;
+        undoBackup = rows.slice();
+        rows = [];
+        renderTable();
+        drawMMGraph(solveCircuit());
+        showToast('Observation table cleared.', 'Undo', function () {
+          if (undoBackup) {
+            rows = undoBackup;
+            undoBackup = null;
+            renderTable();
+            drawMMGraph(solveCircuit());
+          }
+        });
+      });
+
+      // Download Graph PNG
+      els.btnDownloadPng.addEventListener('click', function () {
+        const url = els.mmGraph.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'sem1-exp02-thevenin-norton-graph.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+
+      // Reset Lab
+      els.btnResetLab.addEventListener('click', function () {
+        Object.assign(state, DEFAULTS);
+        els.vinRange.value = DEFAULTS.vin;
+        els.vinNum.value = DEFAULTS.vin;
+        els.r1Num.value = DEFAULTS.r1;
+        syncResistorSelect(els.r1Select, DEFAULTS.r1);
+        els.r2Num.value = DEFAULTS.r2;
+        syncResistorSelect(els.r2Select, DEFAULTS.r2);
+        els.r3Num.value = DEFAULTS.r3;
+        syncResistorSelect(els.r3Select, DEFAULTS.r3);
+        els.rlRange.value = DEFAULTS.rl;
+        els.rlNum.value = DEFAULTS.rl;
+
+        rows = [];
+        els.pastePanel.classList.remove('open');
+        renderTable();
+        updateAll();
+        showToast('Lab reset to default circuit parameters.');
+      });
+
+      // Redraw graph sharply on resize / DPR change
+      window.addEventListener('resize', function () {
+        drawMMGraph(solveCircuit());
+      });
+
+      // Boot
+      renderTable();
+      updateAll();
+      requestAnimationFrame(animateDots);
+    })();
+  </script>
+</body>
+</html>
