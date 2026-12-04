@@ -31,7 +31,7 @@
       aim: 'Identify passive and active discrete components, decode resistor/capacitor values, verify diode and BJT junctions via DMM, and measure amplitude, frequency, and phase using a function generator and oscilloscope.',
       expectedOutputs: 'Component tolerance verification table, Lissajous / dual-trace sine & square waveforms on CRO/DSO, and peak-to-peak vs. RMS voltage correlation.',
       simPath: './sims/sem1-exp01.html',
-      status: 'upcoming'
+      status: 'ready'
     },
     {
       id: 'sem1-exp02',
