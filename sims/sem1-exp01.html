@@ -1,0 +1,2897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Experiment 01: Basic Electronic Components, DMM, FG & CRO</title>
+  <style>
+    :root {
+      --bg-deep: #080c14;
+      --bg-panel: #0b0f19;
+      --bg-card: #111827;
+      --bg-input: #0f172a;
+      --border: #1e293b;
+      --border-hi: #334155;
+      --cyan: #22d3ee;
+      --cyan-dim: rgba(34, 211, 238, 0.14);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-dim: rgba(244, 63, 94, 0.14);
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg-deep);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image: radial-gradient(rgba(34, 211, 238, 0.08) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    /* Header */
+    .lab-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(8, 12, 20, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hi);
+      border-radius: 6px;
+      color: var(--cyan);
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .back-link:hover {
+      border-color: var(--cyan);
+      background: var(--cyan-dim);
+    }
+
+    .title-block h1 {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
+    }
+
+    .title-block .subtitle {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-course {
+      font-size: 11px;
+      font-family: var(--mono);
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: var(--emerald-dim);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    /* Buttons */
+    button, .btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border-hi);
+      background: var(--bg-card);
+      color: var(--text);
+      padding: 7px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+    button:hover {
+      border-color: var(--cyan);
+      color: #fff;
+    }
+    button:active {
+      transform: translateY(1px);
+    }
+    .btn-cyan {
+      background: var(--cyan-dim);
+      border-color: rgba(34, 211, 238, 0.45);
+      color: var(--cyan);
+    }
+    .btn-cyan:hover {
+      background: rgba(34, 211, 238, 0.24);
+      border-color: var(--cyan);
+      color: #ecfeff;
+    }
+    .btn-emerald {
+      background: var(--emerald-dim);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--emerald);
+    }
+    .btn-emerald:hover {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: var(--emerald);
+      color: #ecfdf5;
+    }
+    .btn-rose {
+      background: var(--rose-dim);
+      border-color: rgba(244, 63, 94, 0.4);
+      color: var(--rose);
+    }
+    .btn-rose:hover {
+      background: rgba(244, 63, 94, 0.24);
+      border-color: var(--rose);
+    }
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 11.5px;
+    }
+
+    /* Main Container */
+    .lab-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Tabs */
+    .bench-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--bg-panel);
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      flex: 1 1 220px;
+      padding: 10px 14px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      border-radius: 7px;
+      text-align: left;
+      justify-content: flex-start;
+      font-size: 13px;
+    }
+    .tab-btn .tab-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-card);
+      color: var(--cyan);
+      border: 1px solid var(--border-hi);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.12), rgba(16, 185, 129, 0.08));
+      border-color: rgba(34, 211, 238, 0.45);
+      color: #f8fafc;
+    }
+    .tab-btn.active .tab-tag {
+      background: var(--cyan);
+      color: #080c14;
+      border-color: var(--cyan);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Card & Grid Layouts */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .workbench-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-family: var(--mono);
+    }
+
+    /* Controls */
+    .segmented {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-deep);
+      padding: 4px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .segmented button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .segmented button.active {
+      background: var(--bg-card);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .form-label span.val-pill {
+      font-family: var(--mono);
+      color: var(--emerald);
+      font-size: 11.5px;
+    }
+
+    select, input[type="text"], input[type="number"] {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border-hi);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 12.5px;
+      font-family: var(--mono);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    select:focus, input[type="text"]:focus, input[type="number"]:focus {
+      border-color: var(--cyan);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .band-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    /* SVG Bench Stage */
+    .bench-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .svg-stage-box {
+      background: radial-gradient(circle at 50% 35%, #111b2e 0%, #090e18 85%);
+      border: 1px solid var(--border-hi);
+      border-radius: 10px;
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .hint-text {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    svg.lab-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .probe-hotspot {
+      cursor: pointer;
+      transition: filter 0.15s;
+    }
+    .probe-hotspot:hover {
+      filter: drop-shadow(0 0 6px var(--cyan));
+    }
+
+    /* DMM Digital Readout Panel */
+    .dmm-panel {
+      background: #0a101b;
+      border: 1px solid #263449;
+      border-radius: 10px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+    @media (max-width: 680px) {
+      .dmm-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dmm-lcd {
+      background: #0d1f1c;
+      border: 2px solid #1d3c36;
+      border-radius: 8px;
+      padding: 10px 14px;
+      box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.7);
+      font-family: var(--mono);
+    }
+    .dmm-lcd.warn {
+      background: #230f15;
+      border-color: #6b1d2f;
+    }
+    .dmm-lcd-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #6ee7b7;
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+    .dmm-lcd.warn .dmm-lcd-top {
+      color: #fda4af;
+    }
+    .dmm-main-val {
+      font-size: 27px;
+      font-weight: 700;
+      color: #34d399;
+      letter-spacing: 0.03em;
+      line-height: 1.15;
+      text-shadow: 0 0 10px rgba(16, 185, 129, 0.35);
+    }
+    .dmm-lcd.warn .dmm-main-val {
+      color: #fb7185;
+      text-shadow: 0 0 10px rgba(244, 63, 94, 0.4);
+    }
+    .dmm-sub-val {
+      font-size: 11.5px;
+      color: #a7f3d0;
+      margin-top: 4px;
+    }
+    .dmm-lcd.warn .dmm-sub-val {
+      color: #fecdd3;
+    }
+
+    .dmm-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .stat-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+    }
+    .stat-tile .k {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+    .stat-tile .v {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    /* Probe Selector Bar (Tab B) */
+    .probe-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .probe-box {
+      padding: 9px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+    .probe-box.red {
+      border-color: rgba(244, 63, 94, 0.4);
+    }
+    .probe-box.black {
+      border-color: rgba(148, 163, 184, 0.4);
+    }
+    .probe-box .p-title {
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot-red { width: 9px; height: 9px; border-radius: 50%; background: var(--rose); display: inline-block; }
+    .dot-blk { width: 9px; height: 9px; border-radius: 50%; background: #94a3b8; border: 1px solid #fff; display: inline-block; }
+
+    .pin-btn-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .pin-btn {
+      flex: 1;
+      padding: 5px 6px;
+      font-size: 11.5px;
+      font-family: var(--mono);
+    }
+    .pin-btn.sel-red {
+      background: var(--rose-dim);
+      border-color: var(--rose);
+      color: #ffe4e6;
+    }
+    .pin-btn.sel-blk {
+      background: rgba(148, 163, 184, 0.22);
+      border-color: #e2e8f0;
+      color: #ffffff;
+    }
+
+    .junction-matrix {
+      margin-top: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .junction-matrix h4 {
+      font-size: 11.5px;
+      color: var(--cyan);
+      font-family: var(--mono);
+      margin-bottom: 6px;
+    }
+    .matrix-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .j-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-hi);
+      color: var(--text-muted);
+    }
+    .j-pill.fwd {
+      border-color: rgba(16, 185, 129, 0.5);
+      color: var(--emerald);
+      background: var(--emerald-dim);
+    }
+
+    /* Tab C: CRO Screen */
+    .cro-bezel {
+      background: #0d131f;
+      border: 2px solid #263248;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .cro-canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 10 / 7.2;
+      background: #04130f;
+      border: 2px solid #1b3831;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85);
+    }
+    #cro-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .cro-controls-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .cro-readout-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (max-width: 640px) {
+      .cro-readout-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Bottom Dual Section: Observation Table + MM Graph */
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1060px) {
+      .analysis-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-deep);
+      max-height: 410px;
+      overflow-y: auto;
+    }
+
+    table.obs-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 600px;
+    }
+    .obs-table th {
+      position: sticky;
+      top: 0;
+      background: #111b2c;
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 11px;
+      text-align: left;
+      padding: 8px 9px;
+      border-bottom: 1px solid var(--border-hi);
+      z-index: 2;
+    }
+    .obs-table td {
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      color: var(--text);
+      vertical-align: middle;
+    }
+    .obs-table tr:hover td {
+      background: rgba(34, 211, 238, 0.04);
+    }
+    .obs-table td[contenteditable="true"] {
+      outline: none;
+      cursor: text;
+      border-radius: 3px;
+    }
+    .obs-table td[contenteditable="true"]:focus {
+      background: rgba(34, 211, 238, 0.12);
+      box-shadow: inset 0 0 0 1px var(--cyan);
+    }
+
+    .del-row-btn {
+      padding: 2px 7px;
+      font-size: 11px;
+      border-color: rgba(244, 63, 94, 0.35);
+      color: var(--rose);
+      background: transparent;
+    }
+
+    /* MM Graph Paper Container */
+    .mm-canvas-wrap {
+      width: 100%;
+      background: #071016;
+      border: 1px solid var(--border-hi);
+      border-radius: 8px;
+      overflow: hidden;
+      padding: 6px;
+    }
+    #mm-graph {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 4px;
+    }
+
+    /* Paste Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 14, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hi);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .modal-card textarea {
+      width: 100%;
+      height: 150px;
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border-hi);
+      border-radius: 6px;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      margin: 10px 0;
+      resize: vertical;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      border: 1px solid var(--emerald);
+      color: #ecfdf5;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-family: var(--mono);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 120;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="lab-header">
+    <div class="header-left">
+      <a id="back-archive-link" class="back-link" href="../index.html">← Back to Archive</a>
+      <div class="title-block">
+        <h1>Experiment 01: Familiarization with Basic Electronic Components, DMM, Function Generator &amp; CRO</h1>
+        <div class="subtitle">Fundamentals of Circuit Theory and Electronic Devices Lab &bull; B.Sc. (Hons.) Electronics, Sem I</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="badge-course">SEM1-EXP01</span>
+      <button id="btn-reset-workbench" class="btn-rose btn-sm" title="Reset all workbench instruments to defaults">↻ Reset Workbench</button>
+    </div>
+  </header>
+
+  <main class="lab-container">
+    <!-- Bench Mode Tabs -->
+    <nav class="bench-tabs" aria-label="Laboratory Workbench Tabs">
+      <button class="tab-btn active" data-tab="tab-a">
+        <span class="tab-tag">TAB A</span> Passive Decoder &amp; DMM Tester (R, C, L)
+      </button>
+      <button class="tab-btn" data-tab="tab-b">
+        <span class="tab-tag">TAB B</span> Diode &amp; BJT Pinout / Junction ID
+      </button>
+      <button class="tab-btn" data-tab="tab-c">
+        <span class="tab-tag">TAB C</span> Function Generator &amp; Dual-Trace CRO
+      </button>
+    </nav>
+
+    <!-- ================= TAB A: PASSIVE R, C, L ================= -->
+    <section id="tab-a" class="tab-panel active">
+      <div class="workbench-grid">
+        <!-- Controls -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Component Selector</span>
+            <button id="btn-new-sample-a" class="btn-sm btn-cyan" title="Simulate picking another component from the lab bin">🎲 New Sample</button>
+          </div>
+
+          <div class="segmented" id="passive-mode-switch">
+            <button class="active" data-pmode="resistor">Resistor (R)</button>
+            <button data-pmode="capacitor">Capacitor (C)</button>
+            <button data-pmode="inductor">Inductor (L)</button>
+          </div>
+
+          <!-- Resistor Controls -->
+          <div id="ctrl-resistor">
+            <div class="segmented" id="res-band-mode">
+              <button class="active" data-bands="4">4-Band Code</button>
+              <button data-bands="5">5-Band Precision</button>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Type Custom Value (e.g. 4.7k, 470, 1.2M) <span class="val-pill" id="res-quick-tag">Auto-syncs bands</span></label>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="res-custom-input" placeholder="e.g. 4.7k or 220" />
+                <button id="btn-apply-res-val" class="btn-cyan btn-sm">Apply</button>
+              </div>
+            </div>
+
+            <div class="band-grid">
+              <div class="form-group">
+                <label class="form-label">Band 1 (Digit 1)</label>
+                <select id="band1-sel"></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Band 2 (Digit 2)</label>
+                <select id="band2-sel"></select>
+              </div>
+              <div class="form-group" id="band3-wrap" style="display:none;">
+                <label class="form-label">Band 3 (Digit 3)</label>
+                <select id="band3-sel"></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Multiplier</label>
+                <select id="mult-sel"></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Tolerance</label>
+                <select id="tol-sel"></select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Capacitor Controls -->
+          <div id="ctrl-capacitor" style="display:none;">
+            <div class="form-group">
+              <label class="form-label">Capacitor Type</label>
+              <select id="cap-type-sel">
+                <option value="ceramic">Ceramic Disk (Non-Polarized)</option>
+                <option value="electrolytic">Electrolytic (Polarized)</option>
+              </select>
+            </div>
+            <div class="form-group" id="cap-ceramic-wrap">
+              <label class="form-label">EIA 3-Digit Code</label>
+              <select id="cap-ceramic-sel">
+                <option value="104">104 (100 nF / 0.1 µF)</option>
+                <option value="473">473 (47 nF / 0.047 µF)</option>
+                <option value="222">222 (2.2 nF)</option>
+                <option value="101">101 (100 pF)</option>
+                <option value="471">471 (470 pF)</option>
+                <option value="224">224 (220 nF / 0.22 µF)</option>
+              </select>
+            </div>
+            <div class="form-group" id="cap-elec-wrap" style="display:none;">
+              <label class="form-label">Rated Capacitance</label>
+              <select id="cap-elec-sel">
+                <option value="10">10 µF / 25V</option>
+                <option value="47">47 µF / 25V</option>
+                <option value="100">100 µF / 25V</option>
+                <option value="470">470 µF / 16V</option>
+              </select>
+            </div>
+            <div class="form-group" id="cap-pol-wrap" style="display:none;">
+              <label class="form-label">DMM Probe Polarity Orientation</label>
+              <div class="segmented" id="cap-polarity-switch">
+                <button class="active" data-pol="normal">Normal (+ to Anode)</button>
+                <button data-pol="reverse">Reversed (+ to Cathode)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inductor Controls -->
+          <div id="ctrl-inductor" style="display:none;">
+            <div class="form-group">
+              <label class="form-label">Standard Molded Inductor</label>
+              <select id="ind-sel">
+                <option value="10u">10 µH (Color Code: Brn-Blk-Blk)</option>
+                <option value="100u">100 µH (Color Code: Brn-Blk-Brn)</option>
+                <option value="1m">1 mH (Color Code: Brn-Blk-Red)</option>
+                <option value="10m">10 mH (Color Code: Brn-Blk-Org)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">DMM Measurement Function</label>
+              <div class="segmented" id="ind-dmm-mode">
+                <button class="active" data-imode="L">Inductance (L)</button>
+                <button data-imode="R">Winding R_DCR (Ω)</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 14px; display:flex; gap:8px;">
+            <button id="btn-touch-probes-a" class="btn-cyan" style="flex:1;">⚡ Touch DMM Probes to Leads</button>
+            <button id="btn-record-a" class="btn-emerald">+ Record Reading</button>
+          </div>
+        </div>
+
+        <!-- SVG Stage & DMM Readout -->
+        <div class="bench-stage">
+          <div class="svg-stage-box">
+            <div class="stage-toolbar">
+              <span class="card-title" style="font-size:12px;">Interactive Breadboard &amp; Probe Test Jig</span>
+              <span class="hint-text" id="passive-probe-hint">Click either component lead or "Touch DMM Probes" to measure</span>
+            </div>
+            <svg id="passive-svg" class="lab-svg" viewBox="0 0 680 260" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+
+          <div class="dmm-panel">
+            <div class="dmm-lcd" id="dmm-lcd-a">
+              <div class="dmm-lcd-top">
+                <span id="dmm-mode-label-a">DMM: OHMMETER (AUTO)</span>
+                <span id="dmm-probe-state-a">PROBES: OPEN</span>
+              </div>
+              <div class="dmm-main-val" id="dmm-readout-a">--- Ω</div>
+              <div class="dmm-sub-val" id="dmm-sub-a">Touch probes to leads to acquire measurement</div>
+            </div>
+            <div class="dmm-stats">
+              <div class="stat-tile">
+                <div class="k">Nominal Value</div>
+                <div class="v" id="stat-nom-a">4.70 kΩ ±5%</div>
+              </div>
+              <div class="stat-tile">
+                <div class="k">Measured DMM</div>
+                <div class="v" id="stat-meas-a">—</div>
+              </div>
+              <div class="stat-tile">
+                <div class="k">% Deviation</div>
+                <div class="v" id="stat-dev-a">—</div>
+              </div>
+              <div class="stat-tile">
+                <div class="k">Status / Tolerance</div>
+                <div class="v" id="stat-status-a">Ready</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB B: DIODE & BJT ================= -->
+    <section id="tab-b" class="tab-panel">
+      <div class="workbench-grid">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Semiconductor Device &amp; Probes</span>
+            <button id="btn-clear-matrix" class="btn-sm">Clear Log</button>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Select Device Under Test (DUT)</label>
+            <select id="semi-device-sel">
+              <option value="1N4007">1N4007 — Silicon Rectifier Diode</option>
+              <option value="OA79">OA79 — Germanium Signal Diode</option>
+              <option value="LED_RED">Red LED (5mm GaAsP)</option>
+              <option value="LED_GRN">Green LED (5mm GaP)</option>
+              <option value="BC547">BC547 — NPN BJT (TO-92: C-B-E)</option>
+              <option value="SL100">SL100 — NPN BJT (Metal Can: E-B-C)</option>
+              <option value="BC557">BC557 — PNP BJT (TO-92: C-B-E)</option>
+            </select>
+          </div>
+
+          <div class="probe-bar">
+            <div class="probe-box red">
+              <div class="p-title"><span class="dot-red"></span> RED PROBE (+)</div>
+              <div class="pin-btn-row" id="red-pin-btns"></div>
+            </div>
+            <div class="probe-box black">
+              <div class="p-title"><span class="dot-blk"></span> BLACK PROBE (-)</div>
+              <div class="pin-btn-row" id="black-pin-btns"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Quick Click on SVG Pins Assigns:</label>
+            <div class="segmented" id="active-probe-assign">
+              <button class="active" data-probe="red">🔴 Red Probe (+)</button>
+              <button data-probe="black">⚫ Black Probe (-)</button>
+            </div>
+          </div>
+
+          <div class="junction-matrix">
+            <h4>TESTED JUNCTION LOG &amp; AUTO-IDENTIFICATION</h4>
+            <div class="matrix-pills" id="junction-log-pills">
+              <span class="j-pill">Select Red &amp; Black pins to test junctions...</span>
+            </div>
+            <div id="semi-deduction" style="margin-top:8px; font-size:12px; color:var(--emerald); font-family:var(--mono);">
+              Deduction: Probe at least 2 pin pairs to identify junction polarity.
+            </div>
+          </div>
+
+          <div style="margin-top: 12px; display:flex; gap:8px;">
+            <button id="btn-swap-probes" class="btn-cyan" style="flex:1;">⇄ Swap Red / Black</button>
+            <button id="btn-record-b" class="btn-emerald">+ Record Reading</button>
+          </div>
+        </div>
+
+        <div class="bench-stage">
+          <div class="svg-stage-box">
+            <div class="stage-toolbar">
+              <span class="card-title" style="font-size:12px;">DMM Diode-Test Mode (2mA Constant Current)</span>
+              <span class="hint-text">Click pins on the SVG package or use Red/Black selectors</span>
+            </div>
+            <svg id="semi-svg" class="lab-svg" viewBox="0 0 680 270" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+
+          <div class="dmm-panel">
+            <div class="dmm-lcd" id="dmm-lcd-b">
+              <div class="dmm-lcd-top">
+                <span>DMM: DIODE TEST (▶|)</span>
+                <span id="dmm-pins-b">RED: P1 | BLK: P2</span>
+              </div>
+              <div class="dmm-main-val" id="dmm-readout-b">0.682 V</div>
+              <div class="dmm-sub-val" id="dmm-sub-b">Forward Biased Silicon PN Junction</div>
+            </div>
+            <div class="dmm-stats">
+              <div class="stat-tile">
+                <div class="k">Component</div>
+                <div class="v" id="stat-dev-b">1N4007</div>
+              </div>
+              <div class="stat-tile">
+                <div class="k">Bias State</div>
+                <div class="v" id="stat-bias-b">Forward</div>
+              </div>
+              <div class="stat-tile">
+                <div class="k">Measured Drop</div>
+                <div class="v" id="stat-drop-b">0.682 V</div>
+              </div>
+              <div class="stat-tile">
+                <div class="k">Pin Identification</div>
+                <div class="v" id="stat-id-b">Si Diode</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB C: FG & CRO ================= -->
+    <section id="tab-c" class="tab-panel">
+      <div class="workbench-grid">
+        <!-- Function Generator Panel -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Virtual Function Generator</span>
+            <button id="btn-cro-autoscale" class="btn-sm btn-cyan">Auto-Scale CRO</button>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Waveform Shape</label>
+            <div class="segmented" id="fg-wave-switch">
+              <button class="active" data-wave="sine">〜 Sine</button>
+              <button data-wave="square">⎍ Square</button>
+              <button data-wave="triangle">⋀ Triangle</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              Frequency (10 Hz – 100 kHz)
+              <span class="val-pill" id="fg-freq-disp">1.00 kHz</span>
+            </label>
+            <input type="range" id="fg-freq-slider" min="0" max="1000" value="500" />
+            <div style="display:flex; gap:6px; margin-top:6px;">
+              <input type="number" id="fg-freq-num" min="10" max="100000" step="1" value="1000" />
+              <button class="btn-sm" data-preset-freq="50">50Hz</button>
+              <button class="btn-sm" data-preset-freq="1000">1kHz</button>
+              <button class="btn-sm" data-preset-freq="10000">10kHz</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              Amplitude (Peak-to-Peak)
+              <span class="val-pill" id="fg-vpp-disp">4.0 Vpp</span>
+            </label>
+            <input type="range" id="fg-vpp-slider" min="0.5" max="10" step="0.1" value="4.0" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              DC Offset (-3.0V to +3.0V)
+              <span class="val-pill" id="fg-offset-disp">0.0 V</span>
+            </label>
+            <input type="range" id="fg-offset-slider" min="-3" max="3" step="0.1" value="0" />
+          </div>
+
+          <div class="form-group" style="padding-top:6px; border-top:1px solid var(--border);">
+            <label class="form-label">
+              Dual-Trace CH2 Reference (Calibrator)
+              <span class="val-pill" id="ch2-state-pill">ON (1kHz 2Vpp Sq)</span>
+            </label>
+            <div class="segmented" id="cro-ch2-switch">
+              <button class="active" data-ch2="on">CH2 Cal ON</button>
+              <button data-ch2="off">CH1 Only</button>
+            </div>
+          </div>
+
+          <div style="margin-top: 10px; display:flex; gap:8px;">
+            <button id="btn-cro-run" class="btn-cyan" style="flex:1;">⏸ Hold / Freeze</button>
+            <button id="btn-record-c" class="btn-emerald">+ Record Reading</button>
+          </div>
+        </div>
+
+        <!-- Dual-Trace CRO Display & Knobs -->
+        <div class="cro-bezel">
+          <div class="stage-toolbar" style="margin-bottom:6px;">
+            <span class="card-title" style="font-size:12px;">Dual-Trace CRO CRT Display (10 × 8 Div Graticule)</span>
+            <span class="hint-text" id="cro-status-tag" style="color:var(--emerald); font-family:var(--mono);">TRIG: AUTO | RUN</span>
+          </div>
+          <div class="cro-canvas-wrap">
+            <canvas id="cro-canvas"></canvas>
+          </div>
+
+          <div class="cro-controls-bar">
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Volts / Div (CH1 &amp; CH2)</label>
+              <select id="cro-vdiv">
+                <option value="0.5">0.5 V/div</option>
+                <option value="1" selected>1.0 V/div</option>
+                <option value="2">2.0 V/div</option>
+                <option value="5">5.0 V/div</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Time / Div</label>
+              <select id="cro-tdiv">
+                <option value="10e-6">10 µs/div</option>
+                <option value="20e-6">20 µs/div</option>
+                <option value="50e-6">50 µs/div</option>
+                <option value="100e-6">100 µs/div</option>
+                <option value="200e-6" selected>200 µs/div</option>
+                <option value="500e-6">500 µs/div</option>
+                <option value="1e-3">1 ms/div</option>
+                <option value="2e-3">2 ms/div</option>
+                <option value="5e-3">5 ms/div</option>
+                <option value="10e-3">10 ms/div</option>
+                <option value="20e-3">20 ms/div</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Input Coupling</label>
+              <select id="cro-coupling">
+                <option value="DC" selected>DC Coupling</option>
+                <option value="AC">AC Coupling (Blocks DC)</option>
+                <option value="GND">GND (0V Reference)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="cro-readout-strip">
+            <div class="stat-tile">
+              <div class="k">Measured Vpp</div>
+              <div class="v" id="cro-val-vpp" style="color:var(--emerald);">4.00 V</div>
+            </div>
+            <div class="stat-tile">
+              <div class="k">True Vrms</div>
+              <div class="v" id="cro-val-vrms" style="color:var(--cyan);">1.414 V</div>
+            </div>
+            <div class="stat-tile">
+              <div class="k">Time Period (T)</div>
+              <div class="v" id="cro-val-t">1.000 ms</div>
+            </div>
+            <div class="stat-tile">
+              <div class="k">Frequency (f)</div>
+              <div class="v" id="cro-val-f">1.000 kHz</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= OBSERVATION TABLE & MM GRAPH PLOTTER ================= -->
+    <section class="analysis-grid">
+      <!-- Observation Table -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Practical Observation Table (Editable)</span>
+          <span class="hint-text" style="font-family:var(--mono);">Click any cell to edit</span>
+        </div>
+
+        <div class="table-toolbar">
+          <button id="btn-add-row" class="btn-cyan btn-sm">+ Add Manual Row</button>
+          <button id="btn-paste-modal" class="btn-sm">📋 Paste Lab Data (CSV/Tab)</button>
+          <button id="btn-export-csv" class="btn-emerald btn-sm">⬇ Export CSV</button>
+          <button id="btn-clear-table" class="btn-rose btn-sm">🗑 Clear Table</button>
+        </div>
+
+        <div class="table-scroll">
+          <table class="obs-table" id="obs-table">
+            <thead>
+              <tr>
+                <th style="width:34px;">#</th>
+                <th>Component / Signal</th>
+                <th>Nominal / Set Value</th>
+                <th>Measured DMM / CRO</th>
+                <th>Unit</th>
+                <th>Error / Status</th>
+                <th style="width:38px;"></th>
+              </tr>
+            </thead>
+            <tbody id="obs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Authentic Millimeter Graph Paper Plotter -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Millimeter (mm) Graph Plotter</span>
+          <button id="btn-download-graph" class="btn-emerald btn-sm">⬇ Download Graph PNG</button>
+        </div>
+
+        <div class="segmented" id="graph-mode-switch">
+          <button class="active" data-gmode="cro">CRO Waveform (V vs t)</button>
+          <button data-gmode="linearity">Nominal vs Measured Linearity</button>
+        </div>
+
+        <div class="mm-canvas-wrap">
+          <canvas id="mm-graph" width="760" height="540"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Paste CSV/Tab Modal -->
+  <div class="modal-backdrop" id="paste-modal">
+    <div class="modal-card">
+      <div class="card-header" style="margin-bottom:8px;">
+        <span class="card-title">Paste Lab Data (CSV or Excel Tab-Separated)</span>
+        <button id="btn-close-paste" class="btn-sm">✕</button>
+      </div>
+      <p class="hint-text">Format per line: <code>Component, Nominal, Measured, Unit, Error/Status</code></p>
+      <textarea id="paste-textarea" placeholder="Resistor (Yel-Vio-Red-Gold), 4700, 4680, Ω, -0.43% (OK)&#10;Capacitor (104), 100, 96.4, nF, -3.60% (OK)"></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button id="btn-cancel-paste" class="btn-sm">Cancel</button>
+        <button id="btn-import-paste" class="btn-emerald btn-sm">Import Rows</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // Hide back link inside iframe modal
+    if (window.self !== window.top) {
+      const backLink = document.getElementById("back-archive-link");
+      if (backLink) backLink.style.display = "none";
+    }
+
+    // ---------- Utility Helpers ----------
+    const $ = (id) => document.getElementById(id);
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 2300);
+    }
+
+    function formatSI(val, unit) {
+      if (!isFinite(val)) return "OL";
+      const abs = Math.abs(val);
+      if (unit === "Ω") {
+        if (abs >= 1e6) return (val / 1e6).toFixed(3).replace(/\.?0+$/, "") + " MΩ";
+        if (abs >= 1e3) return (val / 1e3).toFixed(3).replace(/\.?0+$/, "") + " kΩ";
+        return val.toFixed(2).replace(/\.?0+$/, "") + " Ω";
+      }
+      if (unit === "F") {
+        if (abs >= 1e-6) return (val * 1e6).toFixed(2).replace(/\.?0+$/, "") + " µF";
+        if (abs >= 1e-9) return (val * 1e9).toFixed(2).replace(/\.?0+$/, "") + " nF";
+        return (val * 1e12).toFixed(1).replace(/\.?0+$/, "") + " pF";
+      }
+      if (unit === "H") {
+        if (abs >= 1e-3) return (val * 1e3).toFixed(3).replace(/\.?0+$/, "") + " mH";
+        return (val * 1e6).toFixed(2).replace(/\.?0+$/, "") + " µH";
+      }
+      if (unit === "Hz") {
+        if (abs >= 1e3) return (val / 1e3).toFixed(3).replace(/\.?0+$/, "") + " kHz";
+        return val.toFixed(1).replace(/\.?0+$/, "") + " Hz";
+      }
+      if (unit === "s") {
+        if (abs >= 1e-3) return (val * 1e3).toFixed(3).replace(/\.?0+$/, "") + " ms";
+        return (val * 1e6).toFixed(1).replace(/\.?0+$/, "") + " µs";
+      }
+      return val.toFixed(3) + " " + unit;
+    }
+
+    // ---------- Tab Navigation ----------
+    let activeTab = "tab-a";
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        activeTab = btn.dataset.tab;
+        $(activeTab).classList.add("active");
+        if (activeTab === "tab-c") {
+          resizeCroCanvas();
+        }
+      });
+    });
+
+    // =========================================================================
+    // TAB A: PASSIVE COMPONENT DECODER & DMM TESTER (R, C, L)
+    // =========================================================================
+    const COLORS = [
+      { name: "Black",  hex: "#18181b", text: "#e2e8f0", digit: 0, mult: 1,       tol: null },
+      { name: "Brown",  hex: "#78350f", text: "#fef3c7", digit: 1, mult: 10,      tol: 1 },
+      { name: "Red",    hex: "#dc2626", text: "#fee2e2", digit: 2, mult: 100,     tol: 2 },
+      { name: "Orange", hex: "#ea580c", text: "#ffedd5", digit: 3, mult: 1000,    tol: null },
+      { name: "Yellow", hex: "#eab308", text: "#1e293b", digit: 4, mult: 10000,   tol: null },
+      { name: "Green",  hex: "#16a34a", text: "#dcfce7", digit: 5, mult: 100000,  tol: 0.5 },
+      { name: "Blue",   hex: "#2563eb", text: "#dbeafe", digit: 6, mult: 1000000, tol: 0.25 },
+      { name: "Violet", hex: "#7c3aed", text: "#ede9fe", digit: 7, mult: 10000000,tol: 0.1 },
+      { name: "Grey",   hex: "#64748b", text: "#f1f5f9", digit: 8, mult: null,    tol: 0.05 },
+      { name: "White",  hex: "#f8fafc", text: "#0f172a", digit: 9, mult: null,    tol: null },
+      { name: "Gold",   hex: "#d4af37", text: "#1e293b", digit: null, mult: 0.1, tol: 5 },
+      { name: "Silver", hex: "#cbd5e1", text: "#0f172a", digit: null, mult: 0.01,tol: 10 }
+    ];
+
+    const stateA = {
+      pmode: "resistor", // resistor | capacitor | inductor
+      probesTouched: false,
+      toleranceSeed: 0.37, // deterministic sample offset in [-1, 1] scaled by tol
+      // resistor
+      bands: 4,
+      b1: 4, // Yellow
+      b2: 7, // Violet
+      b3: 0, // Black
+      multIdx: 2, // Red (x100) => 4.7k
+      tolIdx: 10, // Gold (±5%)
+      // capacitor
+      capType: "ceramic",
+      capCeramic: "104",
+      capElec: 100,
+      capPol: "normal",
+      // inductor
+      indKey: "100u",
+      indDmmMode: "L"
+    };
+
+    const INDUCTORS = {
+      "10u":  { label: "10 µH",  val: 10e-6,  dcr: 0.38, tol: 10, bands: ["#78350f", "#18181b", "#18181b", "#cbd5e1"] },
+      "100u": { label: "100 µH", val: 100e-6, dcr: 1.85, tol: 10, bands: ["#78350f", "#18181b", "#78350f", "#cbd5e1"] },
+      "1m":   { label: "1 mH",   val: 1e-3,   dcr: 8.60, tol: 5,  bands: ["#78350f", "#18181b", "#dc2626", "#d4af37"] },
+      "10m":  { label: "10 mH",  val: 10e-3,  dcr: 41.5, tol: 5,  bands: ["#78350f", "#18181b", "#ea580c", "#d4af37"] }
+    };
+
+    function populateResistorDropdowns() {
+      const b1 = $("band1-sel"), b2 = $("band2-sel"), b3 = $("band3-sel"), ms = $("mult-sel"), ts = $("tol-sel");
+      b1.innerHTML = ""; b2.innerHTML = ""; b3.innerHTML = ""; ms.innerHTML = ""; ts.innerHTML = "";
+
+      COLORS.forEach((c, idx) => {
+        if (c.digit !== null) {
+          if (c.digit >= 1) b1.add(new Option(`${c.name} (${c.digit})`, idx));
+          b2.add(new Option(`${c.name} (${c.digit})`, idx));
+          b3.add(new Option(`${c.name} (${c.digit})`, idx));
+        }
+        if (c.mult !== null) {
+          const mTxt = c.mult >= 1e6 ? `×${c.mult/1e6}M` : c.mult >= 1e3 ? `×${c.mult/1e3}k` : `×${c.mult}`;
+          ms.add(new Option(`${c.name} (${mTxt})`, idx));
+        }
+        if (c.tol !== null) {
+          ts.add(new Option(`${c.name} (±${c.tol}%)`, idx));
+        }
+      });
+
+      b1.value = stateA.b1;
+      b2.value = stateA.b2;
+      b3.value = stateA.b3;
+      ms.value = stateA.multIdx;
+      ts.value = stateA.tolIdx;
+    }
+
+    function parseResistorValueInput(str) {
+      let s = str.trim().toUpperCase().replace(/OHMS?|Ω|\s+/g, "");
+      if (!s) return null;
+      // support 4k7 notation
+      const rkm = s.match(/^(\d+)([RKM])(\d+)$/);
+      let val = NaN;
+      if (rkm) {
+        const multMap = { R: 1, K: 1e3, M: 1e6 };
+        val = parseFloat(rkm[1] + "." + rkm[3]) * multMap[rkm[2]];
+      } else {
+        let mul = 1;
+        if (s.endsWith("M")) { mul = 1e6; s = s.slice(0, -1); }
+        else if (s.endsWith("K")) { mul = 1e3; s = s.slice(0, -1); }
+        else if (s.endsWith("R")) { mul = 1; s = s.slice(0, -1); }
+        val = parseFloat(s) * mul;
+      }
+      if (!isFinite(val) || val <= 0) return null;
+      return val;
+    }
+
+    function applyResistorNumericValue(ohms) {
+      const sigDigits = stateA.bands === 4 ? 2 : 3;
+      const exp = Math.floor(Math.log10(ohms));
+      let shift = exp - (sigDigits - 1);
+      let mantissa = Math.round(ohms / Math.pow(10, shift));
+      const maxMant = sigDigits === 2 ? 99 : 999;
+      if (mantissa > maxMant) {
+        mantissa = Math.round(mantissa / 10);
+        shift += 1;
+      }
+      const multVal = Math.pow(10, shift);
+      // Find closest mult index
+      let bestMultIdx = 0, bestDiff = Infinity;
+      COLORS.forEach((c, idx) => {
+        if (c.mult !== null) {
+          const d = Math.abs(Math.log10(c.mult) - Math.log10(multVal));
+          if (d < bestDiff) { bestDiff = d; bestMultIdx = idx; }
+        }
+      });
+
+      const digitsStr = String(mantissa).padStart(sigDigits, "0");
+      stateA.b1 = Math.max(1, parseInt(digitsStr[0], 10));
+      stateA.b2 = parseInt(digitsStr[1], 10);
+      if (sigDigits === 3) stateA.b3 = parseInt(digitsStr[2], 10);
+      stateA.multIdx = bestMultIdx;
+
+      $("band1-sel").value = stateA.b1;
+      $("band2-sel").value = stateA.b2;
+      $("band3-sel").value = stateA.b3;
+      $("mult-sel").value = stateA.multIdx;
+      stateA.probesTouched = true;
+      updatePassiveUI();
+    }
+
+    function computePassiveData() {
+      if (stateA.pmode === "resistor") {
+        const d1 = COLORS[stateA.b1].digit;
+        const d2 = COLORS[stateA.b2].digit;
+        const d3 = COLORS[stateA.b3].digit;
+        const mult = COLORS[stateA.multIdx].mult;
+        const tol = COLORS[stateA.tolIdx].tol;
+        const nom = stateA.bands === 4 ? (d1 * 10 + d2) * mult : (d1 * 100 + d2 * 10 + d3) * mult;
+        // Realistic variation inside tolerance (occasionally near edge)
+        const devPct = stateA.toleranceSeed * tol * 0.88;
+        const meas = nom * (1 + devPct / 100);
+        const bandNames = stateA.bands === 4
+          ? `${COLORS[stateA.b1].name}-${COLORS[stateA.b2].name}-${COLORS[stateA.multIdx].name}-${COLORS[stateA.tolIdx].name}`
+          : `${COLORS[stateA.b1].name}-${COLORS[stateA.b2].name}-${COLORS[stateA.b3].name}-${COLORS[stateA.multIdx].name}-${COLORS[stateA.tolIdx].name}`;
+        return {
+          compLabel: `Resistor (${bandNames})`,
+          nomVal: nom,
+          measVal: meas,
+          unit: "Ω",
+          nomStr: `${formatSI(nom, "Ω")} ±${tol}%`,
+          measStr: formatSI(meas, "Ω"),
+          devPct,
+          tol,
+          warn: false,
+          lcdMode: "DMM: OHMMETER (AUTO)",
+          lcdSub: `Color Code: ${bandNames}`,
+          status: Math.abs(devPct) <= tol ? "Within Tol" : "Out of Tol"
+        };
+      }
+
+      if (stateA.pmode === "capacitor") {
+        if (stateA.capType === "ceramic") {
+          const code = stateA.capCeramic;
+          const sig = parseInt(code.slice(0, 2), 10);
+          const pwr = parseInt(code[2], 10);
+          const nomF = sig * Math.pow(10, pwr) * 1e-12;
+          const tol = 10;
+          const devPct = stateA.toleranceSeed * tol * 0.78;
+          const measF = nomF * (1 + devPct / 100);
+          return {
+            compLabel: `Ceramic Cap (${code})`,
+            nomVal: nomF,
+            measVal: measF,
+            unit: "F",
+            nomStr: `${formatSI(nomF, "F")} ±10%`,
+            measStr: formatSI(measF, "F"),
+            devPct,
+            tol,
+            warn: false,
+            lcdMode: "DMM: CAPACITANCE (Cx)",
+            lcdSub: `EIA Code ${code} | Non-Polarized`,
+            status: "OK (±10%)"
+          };
+        } else {
+          const uF = stateA.capElec;
+          const nomF = uF * 1e-6;
+          const tol = 20;
+          const isRev = stateA.capPol === "reverse";
+          const devPct = isRev ? -99 : stateA.toleranceSeed * tol * 0.72;
+          const measF = isRev ? NaN : nomF * (1 + devPct / 100);
+          return {
+            compLabel: `Electrolytic Cap (${uF}µF)`,
+            nomVal: nomF,
+            measVal: measF,
+            unit: "F",
+            nomStr: `${uF} µF ±20%`,
+            measStr: isRev ? "ERR / REV POL!" : formatSI(measF, "F"),
+            devPct,
+            tol,
+            warn: isRev,
+            lcdMode: "DMM: CAPACITANCE (POLARIZED)",
+            lcdSub: isRev ? "⚠ WARNING: REVERSE POLARITY ON ELECTROLYTIC!" : "Normal Polarity (+ Red to Anode, - Black to Cathode)",
+            status: isRev ? "REV POLARITY!" : "OK (±20%)"
+          };
+        }
+      }
+
+      // Inductor
+      const ind = INDUCTORS[stateA.indKey];
+      if (stateA.indDmmMode === "L") {
+        const devPct = stateA.toleranceSeed * ind.tol * 0.75;
+        const measH = ind.val * (1 + devPct / 100);
+        return {
+          compLabel: `Inductor (${ind.label})`,
+          nomVal: ind.val,
+          measVal: measH,
+          unit: "H",
+          nomStr: `${ind.label} ±${ind.tol}%`,
+          measStr: formatSI(measH, "H"),
+          devPct,
+          tol: ind.tol,
+          warn: false,
+          lcdMode: "DMM / LCR: INDUCTANCE (Lx)",
+          lcdSub: `Typical Winding R_DCR ≈ ${ind.dcr.toFixed(2)} Ω`,
+          status: `Within ±${ind.tol}%`
+        };
+      } else {
+        const measR = ind.dcr * (1 + stateA.toleranceSeed * 0.04);
+        const devPct = ((measR - ind.dcr) / ind.dcr) * 100;
+        return {
+          compLabel: `Inductor DCR (${ind.label})`,
+          nomVal: ind.dcr,
+          measVal: measR,
+          unit: "Ω",
+          nomStr: `${ind.dcr.toFixed(2)} Ω (typ)`,
+          measStr: formatSI(measR, "Ω"),
+          devPct,
+          tol: 5,
+          warn: false,
+          lcdMode: "DMM: OHMMETER (COIL DCR)",
+          lcdSub: `Low-resistance DC continuity check for ${ind.label} coil`,
+          status: "Coil Intact"
+        };
+      }
+    }
+
+    function renderPassiveSVG(data) {
+      const svg = $("passive-svg");
+      const probed = stateA.probesTouched;
+
+      let probesMarkup = "";
+      if (probed) {
+        const isRevCap = stateA.pmode === "capacitor" && stateA.capType === "electrolytic" && stateA.capPol === "reverse";
+        const leftProbeColor = isRevCap ? "#94a3b8" : "#f43f5e";
+        const rightProbeColor = isRevCap ? "#f43f5e" : "#94a3b8";
+        const leftLabel = isRevCap ? "- BLK" : "+ RED";
+        const rightLabel = isRevCap ? "+ RED" : "- BLK";
+
+        probesMarkup = `
+          <g>
+            <path d="M 85 20 C 120 75, 165 110, 185 130" stroke="${leftProbeColor}" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <polygon points="180,122 192,135 174,132" fill="#e2e8f0"/>
+            <rect x="44" y="8" width="62" height="22" rx="4" fill="#1e293b" stroke="${leftProbeColor}"/>
+            <text x="75" y="23" text-anchor="middle" fill="${leftProbeColor}" font-size="11" font-family="monospace" font-weight="bold">${leftLabel}</text>
+
+            <path d="M 595 20 C 560 75, 515 110, 495 130" stroke="${rightProbeColor}" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <polygon points="500,122 488,135 506,132" fill="#e2e8f0"/>
+            <rect x="574" y="8" width="62" height="22" rx="4" fill="#1e293b" stroke="${rightProbeColor}"/>
+            <text x="605" y="23" text-anchor="middle" fill="${rightProbeColor}" font-size="11" font-family="monospace" font-weight="bold">${rightLabel}</text>
+          </g>
+        `;
+      }
+
+      let compMarkup = "";
+      if (stateA.pmode === "resistor") {
+        const c1 = COLORS[stateA.b1].hex;
+        const c2 = COLORS[stateA.b2].hex;
+        const c3 = COLORS[stateA.b3].hex;
+        const cm = COLORS[stateA.multIdx].hex;
+        const ct = COLORS[stateA.tolIdx].hex;
+        const bodyFill = stateA.bands === 5 ? "#60a5fa" : "#d6b384";
+        const bodyStroke = stateA.bands === 5 ? "#2563eb" : "#a68255";
+
+        const bandsSvg = stateA.bands === 4
+          ? `<rect x="266" y="102" width="14" height="56" fill="${c1}"/>
+             <rect x="296" y="102" width="14" height="56" fill="${c2}"/>
+             <rect x="330" y="102" width="14" height="56" fill="${cm}"/>
+             <rect x="392" y="102" width="14" height="56" fill="${ct}"/>`
+          : `<rect x="260" y="102" width="12" height="56" fill="${c1}"/>
+             <rect x="284" y="102" width="12" height="56" fill="${c2}"/>
+             <rect x="308" y="102" width="12" height="56" fill="${c3}"/>
+             <rect x="336" y="102" width="12" height="56" fill="${cm}"/>
+             <rect x="394" y="102" width="12" height="56" fill="${ct}"/>`;
+
+        compMarkup = `
+          <line x1="150" y1="130" x2="245" y2="130" stroke="#cbd5e1" stroke-width="6"/>
+          <line x1="435" y1="130" x2="530" y2="130" stroke="#cbd5e1" stroke-width="6"/>
+          <rect x="242" y="96" width="196" height="68" rx="18" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="2"/>
+          ${bandsSvg}
+          <rect x="246" y="100" width="188" height="12" rx="6" fill="rgba(255,255,255,0.22)"/>
+          <text x="340" y="198" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="monospace">${stateA.bands}-BAND CARBON/METAL FILM RESISTOR</text>
+        `;
+      } else if (stateA.pmode === "capacitor") {
+        if (stateA.capType === "ceramic") {
+          compMarkup = `
+            <line x1="170" y1="130" x2="290" y2="130" stroke="#cbd5e1" stroke-width="5"/>
+            <line x1="390" y1="130" x2="510" y2="130" stroke="#cbd5e1" stroke-width="5"/>
+            <circle cx="340" cy="130" r="54" fill="#d97706" stroke="#b45309" stroke-width="3"/>
+            <circle cx="340" cy="130" r="46" fill="#f59e0b" opacity="0.25"/>
+            <text x="340" y="126" text-anchor="middle" fill="#1e293b" font-size="22" font-family="monospace" font-weight="bold">${stateA.capCeramic}</text>
+            <line x1="316" y1="135" x2="364" y2="135" stroke="#1e293b" stroke-width="2"/>
+            <text x="340" y="152" text-anchor="middle" fill="#1e293b" font-size="11" font-family="monospace" font-weight="bold">50V</text>
+            <text x="340" y="210" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="monospace">CERAMIC DISK CAPACITOR (NON-POLARIZED)</text>
+          `;
+        } else {
+          const warnGlow = stateA.capPol === "reverse" && probed ? `<circle cx="340" cy="130" r="78" fill="rgba(244,63,94,0.18)" stroke="#f43f5e" stroke-dasharray="5,4"/>` : "";
+          compMarkup = `
+            ${warnGlow}
+            <line x1="170" y1="130" x2="265" y2="130" stroke="#cbd5e1" stroke-width="5"/>
+            <line x1="415" y1="130" x2="510" y2="130" stroke="#cbd5e1" stroke-width="5"/>
+            <text x="220" y="118" text-anchor="middle" fill="#34d399" font-size="13" font-family="monospace" font-weight="bold">+ ANODE</text>
+            <text x="460" y="118" text-anchor="middle" fill="#94a3b8" font-size="13" font-family="monospace" font-weight="bold">- CATHODE</text>
+            <rect x="262" y="88" width="156" height="84" rx="10" fill="#1e3a8a" stroke="#3b82f6" stroke-width="2"/>
+            <rect x="382" y="88" width="28" height="84" fill="#cbd5e1"/>
+            <text x="396" y="118" text-anchor="middle" fill="#0f172a" font-size="16" font-family="monospace" font-weight="bold">−</text>
+            <text x="396" y="142" text-anchor="middle" fill="#0f172a" font-size="16" font-family="monospace" font-weight="bold">−</text>
+            <text x="396" y="164" text-anchor="middle" fill="#0f172a" font-size="16" font-family="monospace" font-weight="bold">−</text>
+            <text x="322" y="128" text-anchor="middle" fill="#f8fafc" font-size="18" font-family="monospace" font-weight="bold">${stateA.capElec}µF</text>
+            <text x="322" y="148" text-anchor="middle" fill="#93c5fd" font-size="11" font-family="monospace">25V 105°C</text>
+            <text x="340" y="210" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="monospace">ELECTROLYTIC CAPACITOR (POLARIZED)</text>
+          `;
+        }
+      } else {
+        const ind = INDUCTORS[stateA.indKey];
+        compMarkup = `
+          <line x1="150" y1="130" x2="245" y2="130" stroke="#cbd5e1" stroke-width="6"/>
+          <line x1="435" y1="130" x2="530" y2="130" stroke="#cbd5e1" stroke-width="6"/>
+          <rect x="242" y="96" width="196" height="68" rx="16" fill="#065f46" stroke="#10b981" stroke-width="2"/>
+          <rect x="272" y="98" width="14" height="64" fill="${ind.bands[0]}"/>
+          <rect x="304" y="98" width="14" height="64" fill="${ind.bands[1]}"/>
+          <rect x="336" y="98" width="14" height="64" fill="${ind.bands[2]}"/>
+          <rect x="392" y="98" width="14" height="64" fill="${ind.bands[3]}"/>
+          <text x="340" y="198" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="monospace">MOLDED AXIAL INDUCTOR (${ind.label})</text>
+        `;
+      }
+
+      svg.innerHTML = `
+        <rect x="18" y="42" width="644" height="196" rx="10" fill="#0d1524" stroke="#1e293b" stroke-width="1.5"/>
+        <circle cx="150" cy="130" r="14" class="probe-hotspot" id="svg-lead-left" fill="#1e293b" stroke="#22d3ee" stroke-width="2"/>
+        <circle cx="530" cy="130" r="14" class="probe-hotspot" id="svg-lead-right" fill="#1e293b" stroke="#22d3ee" stroke-width="2"/>
+        <text x="150" y="164" text-anchor="middle" fill="#22d3ee" font-size="10" font-family="monospace">LEAD 1</text>
+        <text x="530" y="164" text-anchor="middle" fill="#22d3ee" font-size="10" font-family="monospace">LEAD 2</text>
+        ${compMarkup}
+        ${probesMarkup}
+      `;
+
+      $("svg-lead-left").addEventListener("click", () => { stateA.probesTouched = true; updatePassiveUI(); });
+      $("svg-lead-right").addEventListener("click", () => { stateA.probesTouched = true; updatePassiveUI(); });
+    }
+
+    function updatePassiveUI() {
+      const data = computePassiveData();
+      renderPassiveSVG(data);
+
+      const lcd = $("dmm-lcd-a");
+      lcd.classList.toggle("warn", Boolean(data.warn && stateA.probesTouched));
+      $("dmm-mode-label-a").textContent = data.lcdMode;
+      $("dmm-probe-state-a").textContent = stateA.probesTouched ? "PROBES: CONNECTED" : "PROBES: OPEN";
+      $("stat-nom-a").textContent = data.nomStr;
+
+      if (stateA.probesTouched) {
+        $("dmm-readout-a").textContent = data.measStr;
+        $("dmm-sub-a").textContent = data.lcdSub;
+        $("stat-meas-a").textContent = data.measStr;
+        $("stat-dev-a").textContent = data.warn ? "N/A" : `${data.devPct >= 0 ? "+" : ""}${data.devPct.toFixed(2)}%`;
+        $("stat-status-a").textContent = data.status;
+        $("stat-status-a").style.color = data.warn ? "var(--rose)" : "var(--emerald)";
+      } else {
+        $("dmm-readout-a").textContent = stateA.pmode === "capacitor" ? "--- nF" : stateA.pmode === "inductor" && stateA.indDmmMode === "L" ? "--- µH" : "OL / ---";
+        $("dmm-sub-a").textContent = "Click Lead 1 / Lead 2 or 'Touch DMM Probes' to measure";
+        $("stat-meas-a").textContent = "—";
+        $("stat-dev-a").textContent = "—";
+        $("stat-status-a").textContent = "Probes Open";
+        $("stat-status-a").style.color = "var(--text-muted)";
+      }
+    }
+
+    // Passive event bindings
+    populateResistorDropdowns();
+    document.querySelectorAll("#passive-mode-switch button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#passive-mode-switch button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        stateA.pmode = btn.dataset.pmode;
+        $("ctrl-resistor").style.display = stateA.pmode === "resistor" ? "block" : "none";
+        $("ctrl-capacitor").style.display = stateA.pmode === "capacitor" ? "block" : "none";
+        $("ctrl-inductor").style.display = stateA.pmode === "inductor" ? "block" : "none";
+        updatePassiveUI();
+      });
+    });
+
+    document.querySelectorAll("#res-band-mode button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#res-band-mode button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        stateA.bands = parseInt(btn.dataset.bands, 10);
+        $("band3-wrap").style.display = stateA.bands === 5 ? "block" : "none";
+        updatePassiveUI();
+      });
+    });
+
+    ["band1-sel", "band2-sel", "band3-sel", "mult-sel", "tol-sel"].forEach((id) => {
+      $(id).addEventListener("change", () => {
+        stateA.b1 = parseInt($("band1-sel").value, 10);
+        stateA.b2 = parseInt($("band2-sel").value, 10);
+        stateA.b3 = parseInt($("band3-sel").value, 10);
+        stateA.multIdx = parseInt($("mult-sel").value, 10);
+        stateA.tolIdx = parseInt($("tol-sel").value, 10);
+        updatePassiveUI();
+      });
+    });
+
+    $("btn-apply-res-val").addEventListener("click", () => {
+      const val = parseResistorValueInput($("res-custom-input").value);
+      if (val === null) {
+        showToast("Enter valid resistor value (e.g., 4.7k, 470, 1M)");
+        return;
+      }
+      applyResistorNumericValue(val);
+      showToast(`Color bands synced to ${formatSI(val, "Ω")}`);
+    });
+    $("res-custom-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") $("btn-apply-res-val").click();
+    });
+
+    $("cap-type-sel").addEventListener("change", (e) => {
+      stateA.capType = e.target.value;
+      $("cap-ceramic-wrap").style.display = stateA.capType === "ceramic" ? "block" : "none";
+      $("cap-elec-wrap").style.display = stateA.capType === "electrolytic" ? "block" : "none";
+      $("cap-pol-wrap").style.display = stateA.capType === "electrolytic" ? "block" : "none";
+      updatePassiveUI();
+    });
+    $("cap-ceramic-sel").addEventListener("change", (e) => { stateA.capCeramic = e.target.value; updatePassiveUI(); });
+    $("cap-elec-sel").addEventListener("change", (e) => { stateA.capElec = parseInt(e.target.value, 10); updatePassiveUI(); });
+    document.querySelectorAll("#cap-polarity-switch button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#cap-polarity-switch button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        stateA.capPol = btn.dataset.pol;
+        updatePassiveUI();
+      });
+    });
+
+    $("ind-sel").addEventListener("change", (e) => { stateA.indKey = e.target.value; updatePassiveUI(); });
+    document.querySelectorAll("#ind-dmm-mode button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#ind-dmm-mode button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        stateA.indDmmMode = btn.dataset.imode;
+        updatePassiveUI();
+      });
+    });
+
+    $("btn-touch-probes-a").addEventListener("click", () => {
+      stateA.probesTouched = true;
+      updatePassiveUI();
+    });
+
+    $("btn-new-sample-a").addEventListener("click", () => {
+      stateA.toleranceSeed = (Math.random() * 2 - 1);
+      stateA.probesTouched = true;
+      updatePassiveUI();
+      showToast("Picked fresh component sample from lab tray");
+    });
+
+    // =========================================================================
+    // TAB B: DIODE & BJT PINOUT / JUNCTION IDENTIFICATION
+    // =========================================================================
+    const SEMI_DEVICES = {
+      "1N4007": {
+        name: "1N4007 (Si Diode)",
+        kind: "diode",
+        pins: ["Anode", "Cathode"],
+        labels: ["P1 (Anode)", "P2 (Cathode)"],
+        vf: 0.682,
+        desc: "Silicon PN Junction"
+      },
+      "OA79": {
+        name: "OA79 (Ge Diode)",
+        kind: "diode",
+        pins: ["Anode", "Cathode"],
+        labels: ["P1 (Anode)", "P2 (Cathode)"],
+        vf: 0.284,
+        desc: "Germanium Point-Contact Diode"
+      },
+      "LED_RED": {
+        name: "Red LED",
+        kind: "led",
+        glow: "#ef4444",
+        pins: ["Anode", "Cathode"],
+        labels: ["P1 (Anode +)", "P2 (Cathode -)"],
+        vf: 1.892,
+        desc: "GaAsP Red Light Emitting Diode"
+      },
+      "LED_GRN": {
+        name: "Green LED",
+        kind: "led",
+        glow: "#22c55e",
+        pins: ["Anode", "Cathode"],
+        labels: ["P1 (Anode +)", "P2 (Cathode -)"],
+        vf: 2.138,
+        desc: "GaP Green Light Emitting Diode"
+      },
+      "BC547": {
+        name: "BC547 (NPN)",
+        kind: "bjt",
+        polarity: "NPN",
+        pkg: "TO-92",
+        pins: ["Pin 1", "Pin 2", "Pin 3"],
+        roles: ["C", "B", "E"],
+        vbe: 0.694,
+        vbc: 0.679
+      },
+      "SL100": {
+        name: "SL100 (NPN)",
+        kind: "bjt",
+        polarity: "NPN",
+        pkg: "TO-39",
+        pins: ["Pin 1", "Pin 2", "Pin 3"],
+        roles: ["E", "B", "C"],
+        vbe: 0.688,
+        vbc: 0.673
+      },
+      "BC557": {
+        name: "BC557 (PNP)",
+        kind: "bjt",
+        polarity: "PNP",
+        pkg: "TO-92",
+        pins: ["Pin 1", "Pin 2", "Pin 3"],
+        roles: ["C", "B", "E"],
+        vbe: 0.696,
+        vbc: 0.681
+      }
+    };
+
+    const stateB = {
+      deviceKey: "1N4007",
+      redPin: 0,
+      blackPin: 1,
+      activeAssign: "red",
+      log: {} // key "r-blk" => { r, b, vStr, fwd }
+    };
+
+    function measureSemiJunction(dev, rIdx, bIdx) {
+      if (rIdx === bIdx) {
+        return { v: 0, vStr: "0.000 V", bias: "Short (Same Pin)", fwd: false, id: dev.name };
+      }
+      if (dev.kind === "diode" || dev.kind === "led") {
+        if (rIdx === 0 && bIdx === 1) {
+          return {
+            v: dev.vf,
+            vStr: `${dev.vf.toFixed(3)} V`,
+            bias: "Forward Biased",
+            fwd: true,
+            id: dev.desc
+          };
+        }
+        return {
+          v: Infinity,
+          vStr: "OL",
+          bias: "Reverse Biased",
+          fwd: false,
+          id: "High Impedance (Open)"
+        };
+      }
+
+      // BJT
+      const rRole = dev.roles[rIdx];
+      const bRole = dev.roles[bIdx];
+      if (dev.polarity === "NPN") {
+        if (rRole === "B" && bRole === "E") {
+          return { v: dev.vbe, vStr: `${dev.vbe.toFixed(3)} V`, bias: "Fwd B-E Junction", fwd: true, id: "NPN Base-Emitter" };
+        }
+        if (rRole === "B" && bRole === "C") {
+          return { v: dev.vbc, vStr: `${dev.vbc.toFixed(3)} V`, bias: "Fwd B-C Junction", fwd: true, id: "NPN Base-Collector" };
+        }
+      } else {
+        if (bRole === "B" && rRole === "E") {
+          return { v: dev.vbe, vStr: `${dev.vbe.toFixed(3)} V`, bias: "Fwd E-B Junction", fwd: true, id: "PNP Emitter-Base" };
+        }
+        if (bRole === "B" && rRole === "C") {
+          return { v: dev.vbc, vStr: `${dev.vbc.toFixed(3)} V`, bias: "Fwd C-B Junction", fwd: true, id: "PNP Collector-Base" };
+        }
+      }
+      return { v: Infinity, vStr: "OL", bias: "Reverse / C-E Open", fwd: false, id: "No Conduction" };
+    }
+
+    function renderSemiControls() {
+      const dev = SEMI_DEVICES[stateB.deviceKey];
+      const rWrap = $("red-pin-btns"), bWrap = $("black-pin-btns");
+      rWrap.innerHTML = ""; bWrap.innerHTML = "";
+
+      dev.pins.forEach((p, idx) => {
+        const rb = document.createElement("button");
+        rb.className = "pin-btn" + (stateB.redPin === idx ? " sel-red" : "");
+        rb.textContent = p;
+        rb.addEventListener("click", () => { stateB.redPin = idx; updateSemiUI(); });
+        rWrap.appendChild(rb);
+
+        const bb = document.createElement("button");
+        bb.className = "pin-btn" + (stateB.blackPin === idx ? " sel-blk" : "");
+        bb.textContent = p;
+        bb.addEventListener("click", () => { stateB.blackPin = idx; updateSemiUI(); });
+        bWrap.appendChild(bb);
+      });
+    }
+
+    function renderSemiSVG(dev, res) {
+      const svg = $("semi-svg");
+      let pinCoords = [];
+      let pkgMarkup = "";
+
+      if (dev.kind === "diode") {
+        pinCoords = [{ x: 170, y: 140, lbl: "P1 (Anode)" }, { x: 510, y: 140, lbl: "P2 (Cathode)" }];
+        const bodyColor = stateB.deviceKey === "OA79" ? "#b45309" : "#1e293b";
+        const bandColor = stateB.deviceKey === "OA79" ? "#ef4444" : "#cbd5e1";
+        pkgMarkup = `
+          <line x1="170" y1="140" x2="265" y2="140" stroke="#cbd5e1" stroke-width="6"/>
+          <line x1="415" y1="140" x2="510" y2="140" stroke="#cbd5e1" stroke-width="6"/>
+          <rect x="262" y="102" width="156" height="76" rx="10" fill="${bodyColor}" stroke="#475569" stroke-width="2"/>
+          <rect x="380" y="103" width="24" height="74" fill="${bandColor}"/>
+          <text x="322" y="146" text-anchor="middle" fill="#f8fafc" font-size="16" font-family="monospace" font-weight="bold">${stateB.deviceKey}</text>
+        `;
+      } else if (dev.kind === "led") {
+        pinCoords = [{ x: 290, y: 218, lbl: "Anode (+)" }, { x: 390, y: 218, lbl: "Cathode (-)" }];
+        const glowing = res.fwd;
+        const lensFill = glowing ? dev.glow : (stateB.deviceKey === "LED_RED" ? "#7f1d1d" : "#14532d");
+        const glowAura = glowing ? `<circle cx="340" cy="105" r="70" fill="${dev.glow}" opacity="0.28"/>` : "";
+        pkgMarkup = `
+          ${glowAura}
+          <line x1="290" y1="150" x2="290" y2="218" stroke="#cbd5e1" stroke-width="6"/>
+          <line x1="390" y1="150" x2="390" y2="205" stroke="#cbd5e1" stroke-width="6"/>
+          <path d="M 285 152 L 285 95 A 55 55 0 0 1 395 95 L 395 152 Z" fill="${lensFill}" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="275" y="148" width="130" height="14" rx="4" fill="${lensFill}" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="340" y="114" text-anchor="middle" fill="#fff" font-size="12" font-family="monospace" font-weight="bold">${glowing ? "GLOWING!" : dev.name}</text>
+        `;
+      } else {
+        // BJT 3-pin
+        pinCoords = [
+          { x: 250, y: 222, lbl: "Pin 1" },
+          { x: 340, y: 222, lbl: "Pin 2" },
+          { x: 430, y: 222, lbl: "Pin 3" }
+        ];
+        const isCan = dev.pkg === "TO-39";
+        pkgMarkup = `
+          <line x1="250" y1="145" x2="250" y2="222" stroke="#cbd5e1" stroke-width="6"/>
+          <line x1="340" y1="145" x2="340" y2="222" stroke="#cbd5e1" stroke-width="6"/>
+          <line x1="430" y1="145" x2="430" y2="222" stroke="#cbd5e1" stroke-width="6"/>
+          ${isCan
+            ? `<rect x="235" y="56" width="210" height="92" rx="18" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/>
+               <rect x="218" y="132" width="22" height="16" rx="3" fill="#94a3b8"/>`
+            : `<rect x="235" y="56" width="210" height="92" rx="12" fill="#1e293b" stroke="#64748b" stroke-width="2"/>`
+          }
+          <text x="340" y="98" text-anchor="middle" fill="#f8fafc" font-size="18" font-family="monospace" font-weight="bold">${stateB.deviceKey}</text>
+          <text x="340" y="120" text-anchor="middle" fill="#22d3ee" font-size="12" font-family="monospace">${dev.pkg} PACKAGE (Identify E-B-C)</text>
+        `;
+      }
+
+      const rp = pinCoords[stateB.redPin];
+      const bp = pinCoords[stateB.blackPin];
+      const pinsMarkup = pinCoords.map((p, idx) => {
+        const isR = idx === stateB.redPin, isB = idx === stateB.blackPin;
+        const ring = isR ? "#f43f5e" : isB ? "#e2e8f0" : "#22d3ee";
+        return `
+          <g class="probe-hotspot" data-pin-idx="${idx}">
+            <circle cx="${p.x}" cy="${p.y}" r="14" fill="#1e293b" stroke="${ring}" stroke-width="2.5"/>
+            <text x="${p.x}" y="${p.y + 28}" text-anchor="middle" fill="#cbd5e1" font-size="11" font-family="monospace">${p.lbl}</text>
+          </g>
+        `;
+      }).join("");
+
+      const probeWires = `
+        <path d="M 85 32 C 120 140, ${rp.x - 40} ${rp.y - 30}, ${rp.x} ${rp.y}" stroke="#f43f5e" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <rect x="40" y="14" width="76" height="22" rx="4" fill="#1e293b" stroke="#f43f5e"/>
+        <text x="78" y="29" text-anchor="middle" fill="#fb7185" font-size="11" font-family="monospace" font-weight="bold">+ RED</text>
+
+        <path d="M 595 32 C 560 140, ${bp.x + 40} ${bp.y - 30}, ${bp.x} ${bp.y}" stroke="#94a3b8" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <rect x="564" y="14" width="76" height="22" rx="4" fill="#1e293b" stroke="#94a3b8"/>
+        <text x="602" y="29" text-anchor="middle" fill="#e2e8f0" font-size="11" font-family="monospace" font-weight="bold">- BLACK</text>
+      `;
+
+      svg.innerHTML = `
+        <rect x="18" y="20" width="644" height="240" rx="10" fill="#0d1524" stroke="#1e293b" stroke-width="1.5"/>
+        ${pkgMarkup}
+        ${pinsMarkup}
+        ${probeWires}
+      `;
+
+      svg.querySelectorAll("[data-pin-idx]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const idx = parseInt(el.dataset.pinIdx, 10);
+          if (stateB.activeAssign === "red") stateB.redPin = idx;
+          else stateB.blackPin = idx;
+          updateSemiUI();
+        });
+      });
+    }
+
+    function updateSemiDeduction(dev) {
+      const entries = Object.values(stateB.log);
+      const pillsEl = $("junction-log-pills");
+      if (!entries.length) {
+        pillsEl.innerHTML = `<span class="j-pill">Select pin pairs to test junctions...</span>`;
+      } else {
+        pillsEl.innerHTML = entries.map((e) =>
+          `<span class="j-pill ${e.fwd ? "fwd" : ""}">+${dev.pins[e.r]} / -${dev.pins[e.b]}: ${e.vStr}</span>`
+        ).join("");
+      }
+
+      const fwdEntries = entries.filter((e) => e.fwd);
+      let dedText = "Deduction: Probe additional pin pairs to identify junctions.";
+      if (dev.kind === "diode" || dev.kind === "led") {
+        if (fwdEntries.length > 0) {
+          const f = fwdEntries[0];
+          const mat = f.v < 0.4 ? "Germanium" : f.v < 1.0 ? "Silicon" : "LED";
+          dedText = `Identified: ${mat} Diode | Anode = ${dev.pins[f.r]}, Cathode = ${dev.pins[f.b]} (Vf = ${f.vStr})`;
+        }
+      } else {
+        if (fwdEntries.length >= 2) {
+          // Check common Red pin (NPN) or common Black pin (PNP)
+          const [f1, f2] = fwdEntries;
+          if (f1.r === f2.r) {
+            const base = dev.pins[f1.r];
+            const emit = f1.v > f2.v ? dev.pins[f1.b] : dev.pins[f2.b];
+            const coll = f1.v > f2.v ? dev.pins[f2.b] : dev.pins[f1.b];
+            dedText = `Identified: NPN BJT | Base = ${base}, Emitter = ${emit} (Higher Vf), Collector = ${coll}`;
+          } else if (f1.b === f2.b) {
+            const base = dev.pins[f1.b];
+            const emit = f1.v > f2.v ? dev.pins[f1.r] : dev.pins[f2.r];
+            const coll = f1.v > f2.v ? dev.pins[f2.r] : dev.pins[f1.r];
+            dedText = `Identified: PNP BJT | Base = ${base}, Emitter = ${emit} (Higher Vf), Collector = ${coll}`;
+          }
+        } else if (fwdEntries.length === 1) {
+          dedText = "1 Forward Junction found. Probe remaining pins to locate Base, Collector & Emitter.";
+        }
+      }
+      $("semi-deduction").textContent = dedText;
+    }
+
+    function updateSemiUI() {
+      const dev = SEMI_DEVICES[stateB.deviceKey];
+      renderSemiControls();
+      const res = measureSemiJunction(dev, stateB.redPin, stateB.blackPin);
+      if (stateB.redPin !== stateB.blackPin) {
+        const key = `${stateB.redPin}-${stateB.blackPin}`;
+        stateB.log[key] = { r: stateB.redPin, b: stateB.blackPin, vStr: res.vStr, v: res.v, fwd: res.fwd };
+      }
+      renderSemiSVG(dev, res);
+      updateSemiDeduction(dev);
+
+      $("dmm-pins-b").textContent = `RED: ${dev.pins[stateB.redPin]} | BLK: ${dev.pins[stateB.blackPin]}`;
+      $("dmm-readout-b").textContent = res.vStr;
+      $("dmm-sub-b").textContent = `${dev.name} — ${res.bias}`;
+      $("stat-dev-b").textContent = stateB.deviceKey;
+      $("stat-bias-b").textContent = res.bias;
+      $("stat-drop-b").textContent = res.vStr;
+      $("stat-id-b").textContent = res.id;
+    }
+
+    $("semi-device-sel").addEventListener("change", (e) => {
+      stateB.deviceKey = e.target.value;
+      stateB.redPin = 0;
+      stateB.blackPin = 1;
+      stateB.log = {};
+      updateSemiUI();
+    });
+    document.querySelectorAll("#active-probe-assign button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#active-probe-assign button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        stateB.activeAssign = btn.dataset.probe;
+      });
+    });
+    $("btn-swap-probes").addEventListener("click", () => {
+      const tmp = stateB.redPin;
+      stateB.redPin = stateB.blackPin;
+      stateB.blackPin = tmp;
+      updateSemiUI();
+    });
+    $("btn-clear-matrix").addEventListener("click", () => {
+      stateB.log = {};
+      updateSemiUI();
+    });
+
+    // =========================================================================
+    // TAB C: FUNCTION GENERATOR & DUAL-TRACE CRO
+    // =========================================================================
+    const stateC = {
+      wave: "sine",
+      freq: 1000,
+      vpp: 4.0,
+      offset: 0.0,
+      vDiv: 1.0,
+      tDiv: 200e-6,
+      coupling: "DC",
+      ch2On: true,
+      running: true,
+      phase: 0
+    };
+
+    function sliderToFreq(v) {
+      // 0..1000 -> 10 Hz .. 100,000 Hz (4 decades)
+      return Math.round(10 * Math.pow(10, (v / 1000) * 4));
+    }
+    function freqToSlider(f) {
+      const clamped = Math.max(10, Math.min(100000, f));
+      return Math.round((Math.log10(clamped / 10) / 4) * 1000);
+    }
+
+    function evalWaveform(wave, phaseCycles) {
+      const p = ((phaseCycles % 1) + 1) % 1;
+      if (wave === "sine") return Math.sin(2 * Math.PI * p);
+      if (wave === "square") return p < 0.5 ? 1 : -1;
+      // triangle: starts 0 -> +1 at 0.25 -> -1 at 0.75 -> 0 at 1
+      if (p < 0.25) return p * 4;
+      if (p < 0.75) return 2 - p * 4;
+      return p * 4 - 4;
+    }
+
+    function computeCROMetrics() {
+      const vp = stateC.vpp / 2;
+      const acFactor = stateC.wave === "sine" ? 1 / Math.SQRT2 : stateC.wave === "square" ? 1 : 1 / Math.sqrt(3);
+      const vacRms = stateC.coupling === "GND" ? 0 : vp * acFactor;
+      const vdc = stateC.coupling === "DC" ? stateC.offset : 0;
+      const vrms = Math.sqrt(vacRms * vacRms + vdc * vdc);
+      const vppMeas = stateC.coupling === "GND" ? 0 : stateC.vpp;
+      const T = 1 / stateC.freq;
+      return { vppMeas, vrms, T, freq: stateC.freq };
+    }
+
+    function updateCROControlsUI() {
+      $("fg-freq-disp").textContent = formatSI(stateC.freq, "Hz");
+      $("fg-vpp-disp").textContent = `${stateC.vpp.toFixed(1)} Vpp`;
+      $("fg-offset-disp").textContent = `${stateC.offset >= 0 ? "+" : ""}${stateC.offset.toFixed(1)} V`;
+      $("ch2-state-pill").textContent = stateC.ch2On ? "ON (1kHz 2Vpp Sq)" : "OFF";
+      $("cro-status-tag").textContent = `TRIG: AUTO | ${stateC.running ? "RUN" : "HOLD"} | ${stateC.coupling}`;
+      $("cro-status-tag").style.color = stateC.running ? "var(--emerald)" : "var(--amber)";
+      $("btn-cro-run").textContent = stateC.running ? "⏸ Hold / Freeze" : "▶ Run Trace";
+
+      const m = computeCROMetrics();
+      $("cro-val-vpp").textContent = `${m.vppMeas.toFixed(2)} V`;
+      $("cro-val-vrms").textContent = `${m.vrms.toFixed(3)} V`;
+      $("cro-val-t").textContent = formatSI(m.T, "s");
+      $("cro-val-f").textContent = formatSI(m.freq, "Hz");
+
+      if (graphMode === "cro") renderMMGraph();
+    }
+
+    const croCanvas = $("cro-canvas");
+    const croCtx = croCanvas.getContext("2d");
+
+    function resizeCroCanvas() {
+      const rect = croCanvas.parentElement.getBoundingClientRect();
+      if (rect.width < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      croCanvas.width = Math.round(rect.width * dpr);
+      croCanvas.height = Math.round(rect.height * dpr);
+      drawCROFrame();
+    }
+
+    function drawCROFrame() {
+      const w = croCanvas.width, h = croCanvas.height;
+      if (!w || !h) return;
+
+      // Phosphor CRT background
+      croCtx.fillStyle = "#04120e";
+      croCtx.fillRect(0, 0, w, h);
+
+      const cols = 10, rows = 8;
+      const dx = w / cols, dy = h / rows;
+
+      // Sub-grid
+      croCtx.strokeStyle = "rgba(16, 185, 129, 0.14)";
+      croCtx.lineWidth = 1;
+      croCtx.beginPath();
+      for (let i = 1; i < cols; i++) {
+        croCtx.moveTo(i * dx, 0);
+        croCtx.lineTo(i * dx, h);
+      }
+      for (let j = 1; j < rows; j++) {
+        croCtx.moveTo(0, j * dy);
+        croCtx.lineTo(w, j * dy);
+      }
+      croCtx.stroke();
+
+      // Center axes + 0.2 div tick marks
+      const cx = w / 2, cy = h / 2;
+      croCtx.strokeStyle = "rgba(52, 211, 153, 0.35)";
+      croCtx.beginPath();
+      croCtx.moveTo(0, cy); croCtx.lineTo(w, cy);
+      croCtx.moveTo(cx, 0); croCtx.lineTo(cx, h);
+      for (let i = 0; i < cols * 5; i++) {
+        const tx = (i * dx) / 5;
+        croCtx.moveTo(tx, cy - 4);
+        croCtx.lineTo(tx, cy + 4);
+      }
+      for (let j = 0; j < rows * 5; j++) {
+        const ty = (j * dy) / 5;
+        croCtx.moveTo(cx - 4, ty);
+        croCtx.lineTo(cx + 4, ty);
+      }
+      croCtx.stroke();
+
+      // Triggered + slight live shimmer phase
+      const totalTime = cols * stateC.tDiv;
+      const samples = Math.min(900, Math.max(360, Math.floor(w)));
+      const jitter = stateC.running ? Math.sin(stateC.phase * 0.5) * 0.002 : 0;
+
+      // CH2 Calibrator Reference (1kHz 2Vpp Square Wave)
+      if (stateC.ch2On) {
+        croCtx.save();
+        croCtx.strokeStyle = "rgba(34, 211, 238, 0.72)";
+        croCtx.lineWidth = 2;
+        croCtx.beginPath();
+        for (let i = 0; i <= samples; i++) {
+          const frac = i / samples;
+          const t = frac * totalTime;
+          const val2 = stateC.coupling === "GND" ? 0 : 1.0 * evalWaveform("square", t * 1000 + jitter);
+          const x = frac * w;
+          const y = cy - (val2 / stateC.vDiv) * dy;
+          if (i === 0) croCtx.moveTo(x, y); else croCtx.lineTo(x, y);
+        }
+        croCtx.stroke();
+        croCtx.restore();
+      }
+
+      // CH1 Active Function Generator Trace
+      croCtx.save();
+      croCtx.strokeStyle = "#34d399";
+      croCtx.shadowColor = "#10b981";
+      croCtx.shadowBlur = 8;
+      croCtx.lineWidth = 2.6;
+      croCtx.beginPath();
+      const vp = stateC.vpp / 2;
+      const dc = stateC.coupling === "DC" ? stateC.offset : 0;
+
+      for (let i = 0; i <= samples; i++) {
+        const frac = i / samples;
+        const t = frac * totalTime;
+        const v = stateC.coupling === "GND" ? 0 : dc + vp * evalWaveform(stateC.wave, t * stateC.freq + jitter);
+        const x = frac * w;
+        const y = cy - (v / stateC.vDiv) * dy;
+        if (i === 0) croCtx.moveTo(x, y); else croCtx.lineTo(x, y);
+      }
+      croCtx.stroke();
+      croCtx.restore();
+
+      // On-screen CRT legend
+      croCtx.fillStyle = "rgba(52, 211, 153, 0.92)";
+      croCtx.font = `${Math.max(11, Math.round(w / 58))}px monospace`;
+      croCtx.fillText(`CH1: ${stateC.vDiv}V/div (${stateC.coupling})`, 12, 20);
+      croCtx.fillText(`TIME: ${formatSI(stateC.tDiv, "s")}/div`, 12, h - 12);
+      if (stateC.ch2On) {
+        croCtx.fillStyle = "rgba(34, 211, 238, 0.9)";
+        croCtx.fillText(`CH2: CAL 1kHz 2Vpp`, w - 160, 20);
+      }
+    }
+
+    // Function Gen & CRO Bindings
+    document.querySelectorAll("#fg-wave-switch button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#fg-wave-switch button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        stateC.wave = btn.dataset.wave;
+        updateCROControlsUI();
+      });
+    });
+
+    $("fg-freq-slider").addEventListener("input", (e) => {
+      stateC.freq = sliderToFreq(parseFloat(e.target.value));
+      $("fg-freq-num").value = stateC.freq;
+      updateCROControlsUI();
+    });
+    $("fg-freq-num").addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      if (isFinite(v) && v >= 10 && v <= 100000) {
+        stateC.freq = v;
+        $("fg-freq-slider").value = freqToSlider(v);
+        updateCROControlsUI();
+      }
+    });
+    document.querySelectorAll("[data-preset-freq]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        stateC.freq = parseInt(btn.dataset.presetFreq, 10);
+        $("fg-freq-num").value = stateC.freq;
+        $("fg-freq-slider").value = freqToSlider(stateC.freq);
+        updateCROControlsUI();
+      });
+    });
+
+    $("fg-vpp-slider").addEventListener("input", (e) => {
+      stateC.vpp = parseFloat(e.target.value);
+      updateCROControlsUI();
+    });
+    $("fg-offset-slider").addEventListener("input", (e) => {
+      stateC.offset = parseFloat(e.target.value);
+      updateCROControlsUI();
+    });
+
+    $("cro-vdiv").addEventListener("change", (e) => { stateC.vDiv = parseFloat(e.target.value); updateCROControlsUI(); });
+    $("cro-tdiv").addEventListener("change", (e) => { stateC.tDiv = parseFloat(e.target.value); updateCROControlsUI(); });
+    $("cro-coupling").addEventListener("change", (e) => { stateC.coupling = e.target.value; updateCROControlsUI(); });
+
+    document.querySelectorAll("#cro-ch2-switch button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#cro-ch2-switch button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        stateC.ch2On = btn.dataset.ch2 === "on";
+        updateCROControlsUI();
+      });
+    });
+
+    $("btn-cro-run").addEventListener("click", () => {
+      stateC.running = !stateC.running;
+      updateCROControlsUI();
+      drawCROFrame();
+    });
+
+    $("btn-cro-autoscale").addEventListener("click", () => {
+      // Pick best Time/Div so 2-3 cycles show across 10 divs
+      const targetTdiv = (2.5 / stateC.freq) / 10;
+      const tOpts = Array.from($("cro-tdiv").options).map((o) => parseFloat(o.value));
+      let bestT = tOpts[0];
+      for (const t of tOpts) {
+        if (t >= targetTdiv) { bestT = t; break; }
+        bestT = t;
+      }
+      stateC.tDiv = bestT;
+      $("cro-tdiv").value = String(bestT);
+
+      // Pick best Volts/Div for 8 vertical divs
+      const peakNeeded = (stateC.vpp / 2) + (stateC.coupling === "DC" ? Math.abs(stateC.offset) : 0);
+      const vOpts = [0.5, 1, 2, 5];
+      let bestV = 5;
+      for (const v of vOpts) {
+        if (v * 3.6 >= peakNeeded) { bestV = v; break; }
+      }
+      stateC.vDiv = bestV;
+      $("cro-vdiv").value = String(bestV);
+      updateCROControlsUI();
+      drawCROFrame();
+      showToast("CRO Auto-Scaled to waveform");
+    });
+
+    // Animation loop (lightweight, only draws when Tab C active & running)
+    let lastTs = 0;
+    function croLoop(ts) {
+      if (activeTab === "tab-c" && stateC.running) {
+        if (ts - lastTs > 33) {
+          stateC.phase += 0.12;
+          drawCROFrame();
+          lastTs = ts;
+        }
+      }
+      requestAnimationFrame(croLoop);
+    }
+    requestAnimationFrame(croLoop);
+    window.addEventListener("resize", () => {
+      if (activeTab === "tab-c") resizeCroCanvas();
+    });
+
+    // =========================================================================
+    // OBSERVATION TABLE + EDITABLE / CSV / PASTE / LINEARITY GRAPH
+    // =========================================================================
+    let obsRows = [
+      { comp: "Resistor (Yel-Vio-Red-Gold)", nom: "4700", meas: "4685", unit: "Ω", status: "-0.32% (Within ±5%)" },
+      { comp: "Resistor (Brn-Blk-Org-Gold)", nom: "10000", meas: "9890", unit: "Ω", status: "-1.10% (Within ±5%)" },
+      { comp: "Ceramic Cap (104)", nom: "100", meas: "96.4", unit: "nF", status: "-3.60% (OK)" }
+    ];
+
+    function renderObsTable() {
+      const tbody = $("obs-tbody");
+      tbody.innerHTML = "";
+      obsRows.forEach((row, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="color:var(--text-dim);">${idx + 1}</td>
+          <td contenteditable="true" data-field="comp">${escapeHtml(row.comp)}</td>
+          <td contenteditable="true" data-field="nom">${escapeHtml(row.nom)}</td>
+          <td contenteditable="true" data-field="meas">${escapeHtml(row.meas)}</td>
+          <td contenteditable="true" data-field="unit">${escapeHtml(row.unit)}</td>
+          <td contenteditable="true" data-field="status">${escapeHtml(row.status)}</td>
+          <td><button class="del-row-btn" title="Delete row">✕</button></td>
+        `;
+        tr.querySelectorAll("td[contenteditable]").forEach((td) => {
+          td.addEventListener("input", () => {
+            obsRows[idx][td.dataset.field] = td.textContent.trim();
+            if (graphMode === "linearity") renderMMGraph();
+          });
+        });
+        tr.querySelector(".del-row-btn").addEventListener("click", () => {
+          obsRows.splice(idx, 1);
+          renderObsTable();
+          if (graphMode === "linearity") renderMMGraph();
+        });
+        tbody.appendChild(tr);
+      });
+      if (graphMode === "linearity") renderMMGraph();
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function addObsRow(row) {
+      obsRows.push(row);
+      renderObsTable();
+      showToast("Reading recorded to Observation Table");
+    }
+
+    // Record buttons from Tabs A, B, C
+    $("btn-record-a").addEventListener("click", () => {
+      stateA.probesTouched = true;
+      updatePassiveUI();
+      const d = computePassiveData();
+      const scaleOut = (val, unit) => {
+        if (!isFinite(val)) return { v: "ERR", u: unit };
+        if (unit === "Ω") {
+          if (d.nomVal >= 1e6) return { v: (val / 1e6).toFixed(3), u: "MΩ" };
+          if (d.nomVal >= 1e3) return { v: (val / 1e3).toFixed(3), u: "kΩ" };
+          return { v: val.toFixed(2), u: "Ω" };
+        }
+        if (unit === "F") {
+          if (d.nomVal >= 1e-6) return { v: (val * 1e6).toFixed(2), u: "µF" };
+          if (d.nomVal >= 1e-9) return { v: (val * 1e9).toFixed(2), u: "nF" };
+          return { v: (val * 1e12).toFixed(1), u: "pF" };
+        }
+        if (unit === "H") {
+          if (d.nomVal >= 1e-3) return { v: (val * 1e3).toFixed(3), u: "mH" };
+          return { v: (val * 1e6).toFixed(2), u: "µH" };
+        }
+        return { v: val.toFixed(2), u: unit };
+      };
+      const nS = scaleOut(d.nomVal, d.unit);
+      const mS = d.warn ? { v: "REV POL", u: nS.u } : scaleOut(d.measVal, d.unit);
+      addObsRow({
+        comp: d.compLabel,
+        nom: nS.v,
+        meas: mS.v,
+        unit: nS.u,
+        status: d.warn ? "Reverse Polarity!" : `${d.devPct >= 0 ? "+" : ""}${d.devPct.toFixed(2)}% (${d.status})`
+      });
+    });
+
+    $("btn-record-b").addEventListener("click", () => {
+      const dev = SEMI_DEVICES[stateB.deviceKey];
+      const res = measureSemiJunction(dev, stateB.redPin, stateB.blackPin);
+      addObsRow({
+        comp: `${stateB.deviceKey} (+${dev.pins[stateB.redPin]}/-${dev.pins[stateB.blackPin]})`,
+        nom: res.fwd ? (dev.kind === "led" ? "~1.9-2.1" : stateB.deviceKey === "OA79" ? "~0.28" : "~0.68") : "OL",
+        meas: isFinite(res.v) ? res.v.toFixed(3) : "OL",
+        unit: "V",
+        status: res.bias
+      });
+    });
+
+    $("btn-record-c").addEventListener("click", () => {
+      const m = computeCROMetrics();
+      addObsRow({
+        comp: `FG ${stateC.wave.toUpperCase()} (${formatSI(stateC.freq, "Hz")})`,
+        nom: stateC.vpp.toFixed(2),
+        meas: m.vppMeas.toFixed(2),
+        unit: "Vpp",
+        status: `Vrms=${m.vrms.toFixed(2)}V, T=${formatSI(m.T, "s")} (${stateC.coupling})`
+      });
+    });
+
+    $("btn-add-row").addEventListener("click", () => {
+      addObsRow({ comp: "Custom Component", nom: "100", meas: "99.5", unit: "Ω", status: "-0.50% (Manual)" });
+    });
+
+    $("btn-clear-table").addEventListener("click", () => {
+      obsRows = [];
+      renderObsTable();
+      showToast("Observation table cleared");
+    });
+
+    $("btn-export-csv").addEventListener("click", () => {
+      if (!obsRows.length) { showToast("Table is empty"); return; }
+      const header = ["#", "Component / Signal", "Nominal / Set Value", "Measured DMM / CRO", "Unit", "Error / Status"];
+      const lines = [header.join(",")].concat(
+        obsRows.map((r, i) => [i + 1, r.comp, r.nom, r.meas, r.unit, r.status].map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","))
+      );
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "sem1-exp01-observations.csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("Exported observations CSV");
+    });
+
+    // Paste modal
+    const pasteModal = $("paste-modal");
+    $("btn-paste-modal").addEventListener("click", () => pasteModal.classList.add("open"));
+    $("btn-close-paste").addEventListener("click", () => pasteModal.classList.remove("open"));
+    $("btn-cancel-paste").addEventListener("click", () => pasteModal.classList.remove("open"));
+    $("btn-import-paste").addEventListener("click", () => {
+      const raw = $("paste-textarea").value.trim();
+      if (!raw) { pasteModal.classList.remove("open"); return; }
+      const lines = raw.split(/\r?\n/).filter((l) => l.trim());
+      let added = 0;
+      lines.forEach((line) => {
+        const parts = line.includes("\t") ? line.split("\t") : line.split(",");
+        if (parts.length >= 2) {
+          obsRows.push({
+            comp: (parts[0] || "Item").trim(),
+            nom: (parts[1] || "0").trim(),
+            meas: (parts[2] || parts[1] || "0").trim(),
+            unit: (parts[3] || "-").trim(),
+            status: (parts[4] || "Imported").trim()
+          });
+          added++;
+        }
+      });
+      renderObsTable();
+      pasteModal.classList.remove("open");
+      $("paste-textarea").value = "";
+      showToast(`Imported ${added} row(s) from clipboard text`);
+    });
+
+    // =========================================================================
+    // AUTHENTIC MILLIMETER (MM) GRAPH PAPER CANVAS (#mm-graph)
+    // =========================================================================
+    let graphMode = "cro"; // 'cro' | 'linearity'
+    const mmCanvas = $("mm-graph");
+    const mmCtx = mmCanvas.getContext("2d");
+
+    document.querySelectorAll("#graph-mode-switch button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#graph-mode-switch button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        graphMode = btn.dataset.gmode;
+        renderMMGraph();
+      });
+    });
+
+    function parseNumericFromCell(str, unitStr) {
+      const m = String(str).replace(/,/g, "").match(/[-+]?\d*\.?\d+/);
+      if (!m) return NaN;
+      let val = parseFloat(m[0]);
+      const u = String(unitStr || "").trim();
+      if (/^k/i.test(u)) val *= 1e3;
+      else if (/^M/.test(u)) val *= 1e6;
+      else if (/^m/i.test(u) && u !== "MΩ") val *= 1e-3;
+      else if (/^[µu]/i.test(u)) val *= 1e-6;
+      else if (/^n/i.test(u)) val *= 1e-9;
+      else if (/^p/i.test(u)) val *= 1e-12;
+      return val;
+    }
+
+    function drawMMGrid(ctx, W, H, padL, padT, cols10mm, rows10mm, pxPerMm) {
+      // Background
+      ctx.fillStyle = "#081217";
+      ctx.fillRect(0, 0, W, H);
+
+      const gridW = cols10mm * 10 * pxPerMm;
+      const gridH = rows10mm * 10 * pxPerMm;
+      const totalMmX = cols10mm * 10;
+      const totalMmY = rows10mm * 10;
+
+      // 1 mm fine subdivisions
+      ctx.strokeStyle = "rgba(16, 185, 129, 0.12)";
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      for (let x = 0; x <= totalMmX; x++) {
+        if (x % 5 === 0) continue;
+        const px = padL + x * pxPerMm;
+        ctx.moveTo(px, padT);
+        ctx.lineTo(px, padT + gridH);
+      }
+      for (let y = 0; y <= totalMmY; y++) {
+        if (y % 5 === 0) continue;
+        const py = padT + y * pxPerMm;
+        ctx.moveTo(padL, py);
+        ctx.lineTo(padL + gridW, py);
+      }
+      ctx.stroke();
+
+      // 5 mm medium lines
+      ctx.strokeStyle = "rgba(16, 185, 129, 0.28)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 5; x < totalMmX; x += 10) {
+        const px = padL + x * pxPerMm;
+        ctx.moveTo(px, padT);
+        ctx.lineTo(px, padT + gridH);
+      }
+      for (let y = 5; y < totalMmY; y += 10) {
+        const py = padT + y * pxPerMm;
+        ctx.moveTo(padL, py);
+        ctx.lineTo(padL + gridW, py);
+      }
+      ctx.stroke();
+
+      // 10 mm bold major squares
+      ctx.strokeStyle = "rgba(34, 211, 238, 0.45)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let x = 0; x <= totalMmX; x += 10) {
+        const px = padL + x * pxPerMm;
+        ctx.moveTo(px, padT);
+        ctx.lineTo(px, padT + gridH);
+      }
+      for (let y = 0; y <= totalMmY; y += 10) {
+        const py = padT + y * pxPerMm;
+        ctx.moveTo(padL, py);
+        ctx.lineTo(padL + gridW, py);
+      }
+      ctx.stroke();
+
+      return { gridW, gridH };
+    }
+
+    function renderMMGraph() {
+      const W = mmCanvas.width, H = mmCanvas.height;
+      const pxPerMm = 5; // 10mm major box = 50px
+      const cols10 = 12; // 600px wide
+      const rows10 = 8;  // 400px high
+      const padL = 78;
+      const padT = 62;
+
+      const { gridW, gridH } = drawMMGrid(mmCtx, W, H, padL, padT, cols10, rows10, pxPerMm);
+      const box = 10 * pxPerMm; // 50px per major 10mm square
+
+      // Title
+      mmCtx.fillStyle = "#e2e8f0";
+      mmCtx.font = "bold 14px monospace";
+      mmCtx.fillText(
+        graphMode === "cro"
+          ? "EXPERIMENT 01 — CRO WAVEFORM TRACE (V vs t)"
+          : "EXPERIMENT 01 — NOMINAL vs MEASURED LINEARITY",
+        padL, 26
+      );
+      mmCtx.fillStyle = "#94a3b8";
+      mmCtx.font = "11px monospace";
+      mmCtx.fillText("1 minor div = 1 mm | 1 major square = 10 mm", padL, 44);
+
+      if (graphMode === "cro") {
+        // 12 major X divs (time), 8 major Y divs (voltage, center = 0V)
+        const yZero = padT + (rows10 / 2) * box;
+        // Bold axes
+        mmCtx.strokeStyle = "#e2e8f0";
+        mmCtx.lineWidth = 1.8;
+        mmCtx.beginPath();
+        mmCtx.moveTo(padL, yZero); mmCtx.lineTo(padL + gridW, yZero);
+        mmCtx.moveTo(padL, padT); mmCtx.lineTo(padL, padT + gridH);
+        mmCtx.stroke();
+
+        // Axis ticks & numbers
+        mmCtx.fillStyle = "#94a3b8";
+        mmCtx.font = "10.5px monospace";
+        mmCtx.textAlign = "right";
+        for (let r = 0; r <= rows10; r++) {
+          const v = (rows10 / 2 - r) * stateC.vDiv;
+          mmCtx.fillText(v.toFixed(1) + "V", padL - 6, padT + r * box + 4);
+        }
+        mmCtx.textAlign = "center";
+        for (let c = 0; c <= cols10; c += 2) {
+          const tVal = c * stateC.tDiv;
+          mmCtx.fillText(formatSI(tVal, "s"), padL + c * box, padT + gridH + 16);
+        }
+        mmCtx.textAlign = "left";
+        mmCtx.fillStyle = "#22d3ee";
+        mmCtx.fillText("Time (t) →", padL + gridW - 78, padT + gridH + 34);
+
+        // Plot Waveform
+        const totalTime = cols10 * stateC.tDiv;
+        const vp = stateC.vpp / 2;
+        const dc = stateC.coupling === "DC" ? stateC.offset : 0;
+        mmCtx.save();
+        mmCtx.beginPath();
+        mmCtx.rect(padL, padT, gridW, gridH);
+        mmCtx.clip();
+
+        mmCtx.strokeStyle = "#10b981";
+        mmCtx.lineWidth = 2.4;
+        mmCtx.beginPath();
+        for (let i = 0; i <= 700; i++) {
+          const frac = i / 700;
+          const t = frac * totalTime;
+          const v = stateC.coupling === "GND" ? 0 : dc + vp * evalWaveform(stateC.wave, t * stateC.freq);
+          const x = padL + frac * gridW;
+          const y = yZero - (v / stateC.vDiv) * box;
+          if (i === 0) mmCtx.moveTo(x, y); else mmCtx.lineTo(x, y);
+        }
+        mmCtx.stroke();
+        mmCtx.restore();
+
+        // Scale Box (Top-Right)
+        drawScaleBox(mmCtx, padL + gridW - 215, padT + 10, [
+          `SCALE:`,
+          `X-axis: 10 mm = ${formatSI(stateC.tDiv, "s")}`,
+          `Y-axis: 10 mm = ${stateC.vDiv.toFixed(1)} V`
+        ]);
+      } else {
+        // Linearity: Nominal vs Measured
+        const pts = obsRows.map((r) => {
+          const x = parseNumericFromCell(r.nom, r.unit);
+          const y = parseNumericFromCell(r.meas, r.unit);
+          return { x, y, label: r.comp, rawNom: r.nom, rawMeas: r.meas, unit: r.unit };
+        }).filter((p) => isFinite(p.x) && isFinite(p.y) && p.x > 0 && p.y >= 0);
+
+        // Origin at bottom-left
+        const xZero = padL;
+        const yZero = padT + gridH;
+        mmCtx.strokeStyle = "#e2e8f0";
+        mmCtx.lineWidth = 1.8;
+        mmCtx.beginPath();
+        mmCtx.moveTo(xZero, yZero); mmCtx.lineTo(padL + gridW, yZero);
+        mmCtx.moveTo(xZero, yZero); mmCtx.lineTo(xZero, padT);
+        mmCtx.stroke();
+
+        // Determine nice max scale
+        let maxVal = 100;
+        if (pts.length > 0) {
+          maxVal = Math.max(...pts.map((p) => Math.max(p.x, p.y))) * 1.15;
+          if (maxVal <= 0) maxVal = 10;
+        }
+        // Round step per 10mm major box
+        const rawStepY = maxVal / rows10;
+        const pow10 = Math.pow(10, Math.floor(Math.log10(rawStepY)));
+        const niceMult = [1, 2, 2.5, 5, 10].find((m) => m * pow10 >= rawStepY) || 10;
+        const stepPerBox = niceMult * pow10;
+        const axisMaxX = stepPerBox * cols10;
+        const axisMaxY = stepPerBox * rows10;
+
+        // Labels
+        mmCtx.fillStyle = "#94a3b8";
+        mmCtx.font = "10px monospace";
+        mmCtx.textAlign = "right";
+        for (let r = 0; r <= rows10; r++) {
+          const val = r * stepPerBox;
+          mmCtx.fillText(compactNum(val), padL - 6, yZero - r * box + 4);
+        }
+        mmCtx.textAlign = "center";
+        for (let c = 0; c <= cols10; c += 2) {
+          const val = c * stepPerBox;
+          mmCtx.fillText(compactNum(val), xZero + c * box, yZero + 16);
+        }
+        mmCtx.textAlign = "left";
+        mmCtx.fillStyle = "#22d3ee";
+        mmCtx.fillText("Nominal Value (Base SI) →", padL + gridW - 175, yZero + 34);
+
+        // Ideal y = x dashed line
+        mmCtx.save();
+        mmCtx.beginPath();
+        mmCtx.rect(padL, padT, gridW, gridH);
+        mmCtx.clip();
+
+        const idealEnd = Math.min(axisMaxX, axisMaxY);
+        mmCtx.strokeStyle = "rgba(34, 211, 238, 0.6)";
+        mmCtx.setLineDash([6, 5]);
+        mmCtx.lineWidth = 1.6;
+        mmCtx.beginPath();
+        mmCtx.moveTo(xZero, yZero);
+        mmCtx.lineTo(xZero + (idealEnd / stepPerBox) * box, yZero - (idealEnd / stepPerBox) * box);
+        mmCtx.stroke();
+        mmCtx.setLineDash([]);
+
+        // Plot points with circled cross markers ⊙
+        pts.forEach((p) => {
+          const px = xZero + (p.x / stepPerBox) * box;
+          const py = yZero - (p.y / stepPerBox) * box;
+          mmCtx.strokeStyle = "#f59e0b";
+          mmCtx.fillStyle = "rgba(245, 158, 11, 0.18)";
+          mmCtx.lineWidth = 1.8;
+          mmCtx.beginPath();
+          mmCtx.arc(px, py, 5.5, 0, Math.PI * 2);
+          mmCtx.fill();
+          mmCtx.stroke();
+          // center dot / cross
+          mmCtx.beginPath();
+          mmCtx.moveTo(px - 3, py); mmCtx.lineTo(px + 3, py);
+          mmCtx.moveTo(px, py - 3); mmCtx.lineTo(px, py + 3);
+          mmCtx.stroke();
+        });
+        mmCtx.restore();
+
+        if (!pts.length) {
+          mmCtx.fillStyle = "#f59e0b";
+          mmCtx.font = "12px monospace";
+          mmCtx.fillText("No numeric observation rows to plot. Record or add readings!", padL + 24, padT + gridH / 2);
+        }
+
+        drawScaleBox(mmCtx, padL + 12, padT + 10, [
+          `SCALE (1:1 Ideal Line):`,
+          `X-axis: 10 mm = ${compactNum(stepPerBox)}`,
+          `Y-axis: 10 mm = ${compactNum(stepPerBox)}`,
+          `Markers: ⊙ Recorded Points`
+        ]);
+      }
+    }
+
+    function compactNum(v) {
+      if (v === 0) return "0";
+      if (Math.abs(v) >= 1e6) return (v / 1e6).toPrecision(3).replace(/\.?0+$/, "") + "M";
+      if (Math.abs(v) >= 1e3) return (v / 1e3).toPrecision(3).replace(/\.?0+$/, "") + "k";
+      if (Math.abs(v) < 1e-6) return v.toExponential(1);
+      if (Math.abs(v) < 1) return v.toPrecision(2);
+      return Number(v.toFixed(2)).toString();
+    }
+
+    function drawScaleBox(ctx, x, y, lines) {
+      const w = 205, h = 16 + lines.length * 16;
+      ctx.fillStyle = "rgba(8, 12, 20, 0.88)";
+      ctx.strokeStyle = "#22d3ee";
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeRect(x, y, w, h);
+      ctx.font = "11px monospace";
+      lines.forEach((line, i) => {
+        ctx.fillStyle = i === 0 ? "#22d3ee" : "#e2e8f0";
+        ctx.fillText(line, x + 8, y + 17 + i * 16);
+      });
+    }
+
+    $("btn-download-graph").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.download = `sem1-exp01-${graphMode}-graph.png`;
+      a.href = mmCanvas.toDataURL("image/png");
+      a.click();
+      showToast("Downloaded millimeter graph PNG");
+    });
+
+    // =========================================================================
+    // RESET WORKBENCH
+    // =========================================================================
+    $("btn-reset-workbench").addEventListener("click", () => {
+      // Reset Tab A
+      stateA.pmode = "resistor";
+      stateA.probesTouched = false;
+      stateA.bands = 4; stateA.b1 = 4; stateA.b2 = 7; stateA.b3 = 0; stateA.multIdx = 2; stateA.tolIdx = 10;
+      stateA.toleranceSeed = 0.37;
+      $("band1-sel").value = 4; $("band2-sel").value = 7; $("band3-sel").value = 0;
+      $("mult-sel").value = 2; $("tol-sel").value = 10;
+      $("res-custom-input").value = "";
+      document.querySelectorAll("#passive-mode-switch button").forEach((b) => b.classList.toggle("active", b.dataset.pmode === "resistor"));
+      document.querySelectorAll("#res-band-mode button").forEach((b) => b.classList.toggle("active", b.dataset.bands === "4"));
+      $("ctrl-resistor").style.display = "block";
+      $("ctrl-capacitor").style.display = "none";
+      $("ctrl-inductor").style.display = "none";
+      $("band3-wrap").style.display = "none";
+      updatePassiveUI();
+
+      // Reset Tab B
+      stateB.deviceKey = "1N4007";
+      stateB.redPin = 0; stateB.blackPin = 1; stateB.log = {};
+      $("semi-device-sel").value = "1N4007";
+      updateSemiUI();
+
+      // Reset Tab C
+      stateC.wave = "sine"; stateC.freq = 1000; stateC.vpp = 4.0; stateC.offset = 0;
+      stateC.vDiv = 1.0; stateC.tDiv = 200e-6; stateC.coupling = "DC"; stateC.ch2On = true; stateC.running = true;
+      $("fg-freq-num").value = 1000; $("fg-freq-slider").value = 500;
+      $("fg-vpp-slider").value = 4.0; $("fg-offset-slider").value = 0;
+      $("cro-vdiv").value = "1"; $("cro-tdiv").value = "200e-6"; $("cro-coupling").value = "DC";
+      document.querySelectorAll("#fg-wave-switch button").forEach((b) => b.classList.toggle("active", b.dataset.wave === "sine"));
+      document.querySelectorAll("#cro-ch2-switch button").forEach((b) => b.classList.toggle("active", b.dataset.ch2 === "on"));
+      updateCROControlsUI();
+      if (activeTab === "tab-c") drawCROFrame();
+      renderMMGraph();
+      showToast("Workbench reset to default lab state");
+    });
+
+    // Initial Boot
+    updatePassiveUI();
+    updateSemiUI();
+    updateCROControlsUI();
+    renderObsTable();
+    renderMMGraph();
+  })();
+  </script>
+</body>
+</html>
