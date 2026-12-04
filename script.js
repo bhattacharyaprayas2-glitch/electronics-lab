@@ -45,7 +45,7 @@
       aim: 'Verify Thevenin’s and Norton’s equivalent circuits experimentally by measuring open-circuit voltage (Vth), short-circuit current (In), equivalent resistance (Rth), and load current across varying load resistances.',
       expectedOutputs: 'Linear V-I load line comparison between the original bridged/ladder network and its Thevenin/Norton two-terminal equivalents.',
       simPath: './sims/sem1-exp02.html',
-      status: 'upcoming'
+      status: 'ready'
     },
     {
       id: 'sem1-exp03',
