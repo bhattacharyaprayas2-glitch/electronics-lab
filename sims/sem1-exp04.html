@@ -1,0 +1,2710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Experiment 04: I-V Characteristics of P-N Junction &amp; Zener Diode</title>
+  <style>
+    :root {
+      --bg-base: #080c14;
+      --bg-panel: #0b111d;
+      --bg-card: #0f1726;
+      --bg-input: #070b13;
+      --border: #1e293b;
+      --border-hi: #2b3b54;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cyan: #22d3ee;
+      --cyan-dim: rgba(34, 211, 238, 0.14);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-dim: rgba(244, 63, 94, 0.14);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg-base);
+      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Compact Header */
+    .lab-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(8, 12, 20, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .exp-badge {
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .title-wrap {
+      min-width: 0;
+    }
+
+    .title-wrap h1 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .title-wrap p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: var(--sans);
+      cursor: pointer;
+      border: 1px solid var(--border-hi);
+      background: var(--bg-card);
+      color: var(--text);
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .btn:hover {
+      background: #162238;
+      border-color: #3b5275;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-cyan {
+      background: var(--cyan-dim);
+      border-color: rgba(34, 211, 238, 0.45);
+      color: var(--cyan);
+    }
+
+    .btn-cyan:hover {
+      background: rgba(34, 211, 238, 0.22);
+      border-color: var(--cyan);
+    }
+
+    .btn-emerald {
+      background: var(--emerald-dim);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--emerald);
+    }
+
+    .btn-emerald:hover {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: var(--emerald);
+    }
+
+    .btn-rose {
+      background: var(--rose-dim);
+      border-color: rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+    }
+
+    .btn-rose:hover {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: var(--rose);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 11.5px;
+    }
+
+    /* Main Workbench Grid */
+    .workbench {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: minmax(340px, 46%) minmax(380px, 54%);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel-head {
+      padding: 10px 14px;
+      background: rgba(15, 23, 38, 0.85);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f1f5f9;
+      letter-spacing: 0.01em;
+    }
+
+    .dot-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    .dot-emerald {
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .panel-body {
+      padding: 14px;
+    }
+
+    /* Component & Supply Controls */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .control-block {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px;
+    }
+
+    .control-block.full {
+      grid-column: 1 / -1;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .spec-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--cyan);
+      background: var(--cyan-dim);
+      padding: 2px 7px;
+      border-radius: 99px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    select, input[type="number"], input[type="text"], textarea {
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border-hi);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-family: var(--sans);
+      font-size: 13px;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.15s ease;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--cyan);
+    }
+
+    .device-specs {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .device-specs span {
+      background: rgba(8, 12, 20, 0.7);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .resistor-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .preset-btn {
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-hi);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--cyan);
+      color: var(--text);
+    }
+
+    .preset-btn.active {
+      background: var(--cyan-dim);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .custom-rs-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 1;
+      min-width: 105px;
+    }
+
+    .custom-rs-wrap input {
+      font-family: var(--mono);
+      padding: 5px 8px;
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .unit-tag {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* DC Supply Controls */
+    .supply-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .vin-readout-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vin-digital {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: #05080f;
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      border-radius: 7px;
+      padding: 4px 10px;
+      width: 92px;
+      text-align: right;
+    }
+
+    .step-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sliders-stack {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .slider-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-family: var(--mono);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1a2538;
+      border-radius: 99px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid #080c14;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
+      cursor: pointer;
+    }
+
+    input[type="range"].fine-slider::-webkit-slider-thumb {
+      background: var(--emerald);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid #080c14;
+      cursor: pointer;
+    }
+
+    /* SVG Schematic Container */
+    .schematic-wrap {
+      background: #060a12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      position: relative;
+    }
+
+    #circuit-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .bias-switch-group {
+      cursor: pointer;
+    }
+
+    .bias-switch-group:hover .switch-box {
+      stroke: #38bdf8;
+    }
+
+    /* Live Meter Bar & Record CTA */
+    .meter-action-bar {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .meter-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .meter-card .m-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .meter-card .m-val {
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .m-val.volt { color: var(--cyan); }
+    .m-val.curr { color: var(--emerald); }
+    .m-val.zener { color: var(--amber); }
+
+    .record-btn-lg {
+      padding: 8px 16px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+
+    /* Graph Panel */
+    .graph-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .graph-toolbar select {
+      width: auto;
+      min-width: 195px;
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      background: #061018;
+      border: 1px solid #163042;
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    #mm-graph {
+      display: block;
+      width: 100%;
+      height: 410px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .graph-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(8, 12, 20, 0.94);
+      border: 1px solid var(--cyan);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #f8fafc;
+      white-space: nowrap;
+      display: none;
+      z-index: 10;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Calculated Parameters Strip */
+    .params-strip {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .param-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .param-box .p-title {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .param-box .p-src {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--text-dim);
+    }
+
+    .param-box .p-val {
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-top: 3px;
+    }
+
+    /* Observation Table */
+    .table-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .paste-drawer {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hi);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .paste-drawer.open {
+      display: block;
+    }
+
+    .paste-drawer p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .paste-drawer code {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--cyan);
+      background: var(--bg-input);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .paste-drawer textarea {
+      font-family: var(--mono);
+      font-size: 12px;
+      min-height: 78px;
+      resize: vertical;
+      margin-bottom: 8px;
+    }
+
+    .table-scroll {
+      max-height: 280px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    thead {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #10192b;
+    }
+
+    th {
+      padding: 8px 8px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border-hi);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 4px 6px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.65);
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: rgba(34, 211, 238, 0.04);
+    }
+
+    .row-idx {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      text-align: center;
+      width: 34px;
+    }
+
+    .cell-input, .cell-select {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      padding: 4px 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      width: 100%;
+      min-width: 66px;
+    }
+
+    .cell-select {
+      font-family: var(--sans);
+      min-width: 86px;
+    }
+
+    .cell-input:hover, .cell-select:hover {
+      border-color: var(--border);
+      background: rgba(15, 23, 38, 0.6);
+    }
+
+    .cell-input:focus, .cell-select:focus {
+      border-color: var(--cyan);
+      background: #0b1220;
+    }
+
+    .del-row-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1;
+      padding: 4px 7px;
+      border-radius: 4px;
+    }
+
+    .del-row-btn:hover {
+      color: var(--rose);
+      background: var(--rose-dim);
+    }
+
+    .empty-table-msg {
+      padding: 22px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 12.5px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #0f172a;
+      border: 1px solid var(--emerald);
+      color: #ecfdf5;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1080px) {
+      .workbench {
+        grid-template-columns: 1fr;
+      }
+      #mm-graph {
+        height: 360px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .lab-header {
+        padding: 9px 12px;
+      }
+      .title-wrap h1 {
+        font-size: 13.5px;
+      }
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+      .sliders-stack {
+        grid-template-columns: 1fr;
+      }
+      .meter-action-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+      .record-btn-lg {
+        grid-column: 1 / -1;
+      }
+      .params-strip {
+        grid-template-columns: 1fr 1fr;
+      }
+      #mm-graph {
+        height: 310px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="lab-header">
+    <div class="header-left">
+      <span class="exp-badge">EXP 04</span>
+      <div class="title-wrap">
+        <h1>Study of I-V Characteristics of P-N Junction Diode &amp; Zener Diode</h1>
+        <p>Fundamentals of Circuit Theory and Electronic Devices Lab · B.Sc. (Hons.) Electronics, Sem I</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="../index.html" id="back-archive-link" class="btn btn-sm">&larr; Back to Archive</a>
+      <button type="button" id="reset-lab-btn" class="btn btn-sm btn-rose">Reset Lab</button>
+    </div>
+  </header>
+
+  <!-- Main Workbench -->
+  <main class="workbench">
+
+    <!-- LEFT COLUMN: Component Selector + Interactive Circuit SVG -->
+    <section class="col-stack">
+
+      <!-- Component & Supply Panel -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span class="dot-indicator"></span>
+            Component Rack &amp; Variable DC Supply
+          </div>
+          <span class="spec-pill" id="operating-region-badge">Forward Conduction</span>
+        </div>
+        <div class="panel-body">
+          <div class="controls-grid">
+
+            <!-- Device Model Selector -->
+            <div class="control-block">
+              <div class="field-label">
+                <span>Diode / Device Model</span>
+              </div>
+              <select id="device-select" aria-label="Diode Model">
+                <option value="1N4007">1N4007 (Silicon P-N Junction Diode)</option>
+                <option value="OA79">OA79 (Germanium P-N Junction Diode)</option>
+                <option value="Z3V3">Zener 3.3V (1N4728A)</option>
+                <option value="Z5V1">Zener 5.1V (1N4733A)</option>
+                <option value="Z6V2">Zener 6.2V (1N4735A)</option>
+                <option value="Z9V1">Zener 9.1V (1N4739A)</option>
+              </select>
+              <div class="device-specs" id="device-specs"></div>
+            </div>
+
+            <!-- Series Resistor Rs -->
+            <div class="control-block">
+              <div class="field-label">
+                <span>Series Limiting Resistor (R<sub>s</sub>)</span>
+              </div>
+              <div class="resistor-row" id="resistor-presets">
+                <button type="button" class="preset-btn" data-rs="100">100&Omega;</button>
+                <button type="button" class="preset-btn active" data-rs="220">220&Omega;</button>
+                <button type="button" class="preset-btn" data-rs="470">470&Omega;</button>
+                <button type="button" class="preset-btn" data-rs="1000">1k&Omega;</button>
+                <div class="custom-rs-wrap">
+                  <input type="number" id="rs-input" min="10" max="100000" step="10" value="220" aria-label="Custom Series Resistance in Ohms" />
+                  <span class="unit-tag">&Omega;</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Variable DC Supply -->
+            <div class="control-block full">
+              <div class="supply-top">
+                <div class="field-label" style="margin-bottom:0;">
+                  <span>Variable DC Power Supply (V<sub>in</sub>)</span>
+                </div>
+                <div class="vin-readout-wrap">
+                  <div class="step-group">
+                    <button type="button" class="btn btn-sm" id="vin-minus-btn" title="Decrease 0.05 V">-0.05V</button>
+                    <input type="number" id="vin-numeric" class="vin-digital" min="0" max="15" step="0.05" value="0.70" aria-label="DC Supply Voltage" />
+                    <span class="unit-tag">V</span>
+                    <button type="button" class="btn btn-sm" id="vin-plus-btn" title="Increase 0.05 V">+0.05V</button>
+                  </div>
+                </div>
+              </div>
+              <div class="sliders-stack">
+                <div class="slider-item">
+                  <label for="vin-coarse">
+                    <span>Coarse (0&ndash;14 V)</span>
+                    <span id="coarse-val-label">0.00 V</span>
+                  </label>
+                  <input type="range" id="vin-coarse" min="0" max="14" step="1" value="0" />
+                </div>
+                <div class="slider-item">
+                  <label for="vin-fine">
+                    <span>Fine Vernier (0&ndash;1.00 V)</span>
+                    <span id="fine-val-label">0.70 V</span>
+                  </label>
+                  <input type="range" id="vin-fine" class="fine-slider" min="0" max="1" step="0.05" value="0.70" />
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive SVG Schematic -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span class="dot-indicator dot-emerald"></span>
+            Interactive Test Circuit Schematic
+          </div>
+          <span style="font-size:11.5px;color:var(--text-muted);">Click the Polarity Switch on diagram to toggle bias</span>
+        </div>
+        <div class="panel-body">
+          <div class="schematic-wrap">
+            <svg id="circuit-svg" viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive Diode Characterization Circuit">
+              <defs>
+                <filter id="glow-cyan" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="4" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <filter id="glow-junction" x="-80%" y="-80%" width="260%" height="260%">
+                  <feGaussianBlur stdDeviation="8" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- Subtle Schematic Grid -->
+              <g opacity="0.12" stroke="#64748b" stroke-width="0.6">
+                <line x1="0" y1="60" x2="640" y2="60" />
+                <line x1="0" y1="165" x2="640" y2="165" />
+                <line x1="0" y1="270" x2="640" y2="270" />
+                <line x1="110" y1="0" x2="110" y2="330" />
+                <line x1="360" y1="0" x2="360" y2="330" />
+                <line x1="530" y1="0" x2="530" y2="330" />
+              </g>
+
+              <!-- Main Circuit Wires -->
+              <!-- Loop: (100,120) -> up to (100,60) -> (210,60) [Rs] -> (290,60) -> (345,60) [Ammeter] -> (405,60) -> (460,60) -> down to (460,130) [Diode] -> (460,210) -> (460,275) -> (100,275) -> (100,210) -->
+              <g stroke="#38bdf8" stroke-opacity="0.55" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Left vertical top -->
+                <path d="M 100 122 L 100 60 L 185 60" />
+                <!-- Rs to Ammeter -->
+                <path d="M 275 60 L 325 60" />
+                <!-- Ammeter to right top corner -->
+                <path d="M 395 60 L 460 60 L 460 132" />
+                <!-- Diode bottom to return rail -->
+                <path d="M 460 208 L 460 275 L 100 275 L 100 212" />
+                <!-- Voltmeter parallel taps across diode -->
+                <path d="M 460 95 L 560 95 L 560 135" stroke="#22d3ee" stroke-opacity="0.45" stroke-width="2" />
+                <path d="M 460 242 L 560 242 L 560 205" stroke="#22d3ee" stroke-opacity="0.45" stroke-width="2" />
+              </g>
+
+              <!-- Junction nodes -->
+              <circle cx="460" cy="95" r="4" fill="#22d3ee" />
+              <circle cx="460" cy="242" r="4" fill="#22d3ee" />
+
+              <!-- Clickable Bias Polarity Switch & DC Supply Block -->
+              <g id="dc-supply-group">
+                <rect x="34" y="122" width="132" height="90" rx="10" fill="#0d1526" stroke="#2b3b54" stroke-width="2" />
+                <text x="100" y="141" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="700" font-family="system-ui, sans-serif">VARIABLE DC</text>
+                <text id="svg-vin-text" x="100" y="166" text-anchor="middle" fill="#22d3ee" font-size="17" font-weight="700" font-family="ui-monospace, monospace">0.70 V</text>
+                <text id="svg-top-pol" x="100" y="114" text-anchor="middle" fill="#10b981" font-size="15" font-weight="800" font-family="ui-monospace, monospace">+</text>
+                <text id="svg-bot-pol" x="100" y="229" text-anchor="middle" fill="#f43f5e" font-size="16" font-weight="800" font-family="ui-monospace, monospace">&minus;</text>
+              </g>
+
+              <!-- Interactive Bias Polarity Switch -->
+              <g id="bias-switch-btn" class="bias-switch-group" role="button" tabindex="0" aria-label="Toggle Forward or Reverse Bias">
+                <rect class="switch-box" x="28" y="232" width="144" height="32" rx="7" fill="#0f1b2e" stroke="#22d3ee" stroke-width="1.6" />
+                <circle id="switch-led" cx="44" cy="248" r="5" fill="#10b981" filter="url(#glow-cyan)" />
+                <text id="switch-label" x="106" y="252" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700" font-family="ui-monospace, monospace">FORWARD BIAS</text>
+              </g>
+
+              <!-- Series Current-Limiting Resistor Rs -->
+              <g id="resistor-group">
+                <rect x="185" y="45" width="90" height="30" rx="5" fill="#121d33" stroke="#475569" stroke-width="1.6" />
+                <!-- Zigzag inside -->
+                <path d="M 193 60 L 201 51 L 211 69 L 221 51 L 231 69 L 241 51 L 251 69 L 259 51 L 267 60" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linejoin="round" />
+                <text id="svg-rs-label" x="230" y="34" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700" font-family="ui-monospace, monospace">Rs = 220 &Omega;</text>
+              </g>
+
+              <!-- Series Digital Ammeter -->
+              <g id="ammeter-group">
+                <circle cx="360" cy="60" r="34" fill="#0b1324" stroke="#10b981" stroke-width="2.4" />
+                <text x="360" y="42" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700" font-family="system-ui, sans-serif">AMMETER</text>
+                <text id="svg-id-text" x="360" y="65" text-anchor="middle" fill="#10b981" font-size="13.5" font-weight="700" font-family="ui-monospace, monospace">0.00</text>
+                <text id="svg-id-unit" x="360" y="81" text-anchor="middle" fill="#6ee7b7" font-size="10.5" font-weight="700" font-family="ui-monospace, monospace">mA</text>
+              </g>
+
+              <!-- Diode Under Test (DUT) -->
+              <g id="diode-group">
+                <!-- Junction Glow Halo -->
+                <ellipse id="diode-glow" cx="460" cy="170" rx="26" ry="26" fill="#10b981" opacity="0" filter="url(#glow-junction)" />
+
+                <!-- Anode / Cathode Leads -->
+                <line x1="460" y1="132" x2="460" y2="152" stroke="#94a3b8" stroke-width="3" />
+                <line x1="460" y1="188" x2="460" y2="208" stroke="#94a3b8" stroke-width="3" />
+
+                <!-- Diode Triangle (Anode Top, Cathode Bottom) -->
+                <polygon id="diode-triangle" points="438,152 482,152 460,188" fill="#1e293b" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round" />
+
+                <!-- Standard Cathode Bar -->
+                <path id="diode-cathode-pn" d="M 436 188 L 484 188" stroke="#22d3ee" stroke-width="3.2" stroke-linecap="round" />
+                <!-- Zener Cathode Bar with Wings -->
+                <path id="diode-cathode-zener" d="M 432 180 L 438 188 L 482 188 L 488 196" fill="none" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;" />
+
+                <!-- Labels -->
+                <text x="424" y="148" text-anchor="end" fill="#94a3b8" font-size="10.5" font-family="ui-monospace, monospace">A</text>
+                <text x="424" y="198" text-anchor="end" fill="#94a3b8" font-size="10.5" font-family="ui-monospace, monospace">K</text>
+                <text id="svg-diode-name" x="422" y="174" text-anchor="end" fill="#f8fafc" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace">1N4007</text>
+              </g>
+
+              <!-- Parallel Digital Voltmeter -->
+              <g id="voltmeter-group">
+                <circle cx="560" cy="170" r="35" fill="#0b1324" stroke="#22d3ee" stroke-width="2.4" />
+                <text x="560" y="152" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700" font-family="system-ui, sans-serif">VOLTMETER</text>
+                <text id="svg-vd-text" x="560" y="176" text-anchor="middle" fill="#22d3ee" font-size="14" font-weight="700" font-family="ui-monospace, monospace">0.70 V</text>
+                <text x="560" y="193" text-anchor="middle" fill="#7dd3fc" font-size="10" font-family="ui-monospace, monospace">VD</text>
+              </g>
+
+              <!-- Animated Current Flow Dots Layer -->
+              <g id="current-dots-layer"></g>
+
+              <!-- Direction Hint -->
+              <text id="svg-flow-hint" x="280" y="302" text-anchor="middle" fill="#64748b" font-size="11" font-family="ui-monospace, monospace">Conventional Current Flow: Forward Conduction</text>
+            </svg>
+          </div>
+
+          <!-- Meter Readouts & Quick Record CTA -->
+          <div class="meter-action-bar">
+            <div class="meter-card">
+              <span class="m-label">Diode Voltage (V<sub>D</sub>)</span>
+              <span class="m-val volt" id="readout-vd">0.000 V</span>
+            </div>
+            <div class="meter-card">
+              <span class="m-label">Diode Current (I<sub>D</sub>)</span>
+              <span class="m-val curr" id="readout-id">0.00 mA</span>
+            </div>
+            <button type="button" id="record-reading-btn" class="btn btn-emerald record-btn-lg">
+              + Record Reading
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN: Authentic MM Graph Paper + Observation Table -->
+    <section class="col-stack">
+
+      <!-- Authentic Millimeter Graph Paper Plotter -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span class="dot-indicator"></span>
+            Millimeter (mm) I-V Characteristic Graph
+          </div>
+          <div class="graph-toolbar">
+            <select id="graph-region-select" aria-label="Graph Region Selector">
+              <option value="combined">Combined 4-Quadrant I-V Curve</option>
+              <option value="forward">Forward Bias Region Only</option>
+              <option value="reverse">Reverse / Zener Breakdown Only</option>
+            </select>
+            <button type="button" id="download-png-btn" class="btn btn-sm btn-cyan">Download Graph PNG</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="canvas-frame">
+            <canvas id="mm-graph"></canvas>
+            <div id="graph-tooltip" class="graph-tooltip"></div>
+          </div>
+
+          <!-- Extracted Lab Parameters -->
+          <div class="params-strip">
+            <div class="param-box">
+              <div class="p-title">
+                <span>Knee Voltage (V<sub>k</sub>)</span>
+                <span class="p-src" id="vk-src">model</span>
+              </div>
+              <div class="p-val" id="param-vk">0.64 V</div>
+            </div>
+            <div class="param-box">
+              <div class="p-title">
+                <span>Zener Breakdown (V<sub>Z</sub>)</span>
+                <span class="p-src" id="vz-src">model</span>
+              </div>
+              <div class="p-val" id="param-vz">N/A</div>
+            </div>
+            <div class="param-box">
+              <div class="p-title">
+                <span>Static Res. (R<sub>dc</sub>)</span>
+                <span class="p-src">live V<sub>D</sub>/I<sub>D</sub></span>
+              </div>
+              <div class="p-val" id="param-rstatic">&mdash;</div>
+            </div>
+            <div class="param-box">
+              <div class="p-title">
+                <span>Dynamic Res. (r<sub>d</sub>)</span>
+                <span class="p-src" id="rd-src">&Delta;V/&Delta;I</span>
+              </div>
+              <div class="p-val" id="param-rd">&mdash;</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Observation Table & Manual Lab Entry -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span class="dot-indicator dot-emerald"></span>
+            Observation Table &amp; Manual Lab Data
+          </div>
+          <div class="table-actions">
+            <button type="button" id="add-row-btn" class="btn btn-sm">+ Add Manual Row</button>
+            <button type="button" id="toggle-paste-btn" class="btn btn-sm btn-cyan">Paste Lab Data (CSV/Tab)</button>
+            <button type="button" id="export-csv-btn" class="btn btn-sm">Export CSV</button>
+            <button type="button" id="clear-table-btn" class="btn btn-sm btn-rose">Clear Table</button>
+          </div>
+        </div>
+        <div class="panel-body">
+
+          <!-- Paste Drawer -->
+          <div id="paste-drawer" class="paste-drawer">
+            <p>
+              Paste rows from Excel, Google Sheets, or CSV. Supported columns:<br />
+              <code>Bias, Vin, VD, ID, Unit</code> &nbsp;or&nbsp; <code>VD, ID</code> (uses current Bias Mode &amp; mA). Example:
+              <code>Forward, 0.80, 0.62, 0.82, mA</code>
+            </p>
+            <textarea id="paste-textarea" placeholder="Forward&#9;0.50&#9;0.48&#9;0.09&#9;mA&#10;Forward&#9;1.00&#9;0.60&#9;1.82&#9;mA&#10;Reverse&#9;5.50&#9;-5.08&#9;-1.91&#9;mA"></textarea>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+              <button type="button" id="cancel-paste-btn" class="btn btn-sm">Cancel</button>
+              <button type="button" id="import-paste-btn" class="btn btn-sm btn-emerald">Import &amp; Plot Rows</button>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table id="obs-table">
+              <thead>
+                <tr>
+                  <th style="text-align:center;">#</th>
+                  <th>Bias Mode</th>
+                  <th>Supply V<sub>in</sub> (V)</th>
+                  <th>Diode V<sub>D</sub> (V)</th>
+                  <th>Diode I<sub>D</sub></th>
+                  <th>Unit</th>
+                  <th style="width:36px;"></th>
+                </tr>
+              </thead>
+              <tbody id="obs-tbody"></tbody>
+            </table>
+            <div id="empty-table-msg" class="empty-table-msg">
+              No readings recorded yet. Adjust V<sub>in</sub> and click <strong>+ Record Reading</strong>, or add/paste your manual lab data.
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Hide "Back to Archive" when embedded in an iframe modal
+      if (window.self !== window.top) {
+        var backLink = document.getElementById('back-archive-link');
+        if (backLink) backLink.style.display = 'none';
+      }
+
+      // =========================================================================
+      // 1. DEVICE PHYSICS DATABASE & EXACT TRANSCENDENTAL CIRCUIT SOLVER
+      // =========================================================================
+      var VT = 0.02585; // Thermal voltage kT/q at 300 K (V)
+
+      var DEVICES = {
+        '1N4007': {
+          id: '1N4007',
+          label: '1N4007 (Silicon P-N)',
+          type: 'pn',
+          material: 'Silicon',
+          Is: 25e-9,       // 25 nA
+          n: 1.8,          // Ideality factor
+          rb: 0.6,         // Bulk resistance (Ohm)
+          rz: 1.0,
+          Vz0: 1000,       // No breakdown in 0-15V lab range
+          Vzk: 0.1,
+          Iz0: 0,
+          Rleak: 250e6,    // 250 MOhm realistic surface leakage
+          vkNominal: 0.70,
+          vzNominal: null,
+          specs: ['Si P-N', 'Vk ≈ 0.70 V', 'Is = 25 nA', 'n = 1.8']
+        },
+        'OA79': {
+          id: 'OA79',
+          label: 'OA79 (Germanium P-N)',
+          type: 'pn',
+          material: 'Germanium',
+          Is: 2e-6,        // 2 uA
+          n: 1.3,
+          rb: 1.8,
+          rz: 2.0,
+          Vz0: 100,
+          Vzk: 0.1,
+          Iz0: 0,
+          Rleak: 2.0e6,    // Higher Ge reverse leakage
+          vkNominal: 0.30,
+          vzNominal: null,
+          specs: ['Ge P-N', 'Vk ≈ 0.30 V', 'Is = 2 µA', 'n = 1.3']
+        },
+        'Z3V3': {
+          id: 'Z3V3',
+          label: 'Zener 3.3V (1N4728A)',
+          type: 'zener',
+          material: 'Silicon Zener',
+          Is: 25e-9,
+          n: 1.8,
+          rb: 0.5,
+          rz: 12.0,        // Realistic dynamic Zener resistance
+          Vz0: 3.22,
+          Vzk: 0.095,      // Tunneling Zener knee softness
+          Iz0: 0.005,
+          Rleak: 50e6,
+          vkNominal: 0.70,
+          vzNominal: 3.3,
+          specs: ['Zener 3.3 V', 'Vk ≈ 0.70 V', 'rz ≈ 12 Ω', '1N4728A']
+        },
+        'Z5V1': {
+          id: 'Z5V1',
+          label: 'Zener 5.1V (1N4733A)',
+          type: 'zener',
+          material: 'Silicon Zener',
+          Is: 25e-9,
+          n: 1.8,
+          rb: 0.5,
+          rz: 7.0,
+          Vz0: 5.05,
+          Vzk: 0.045,
+          Iz0: 0.005,
+          Rleak: 100e6,
+          vkNominal: 0.70,
+          vzNominal: 5.1,
+          specs: ['Zener 5.1 V', 'Vk ≈ 0.70 V', 'rz ≈ 7 Ω', '1N4733A']
+        },
+        'Z6V2': {
+          id: 'Z6V2',
+          label: 'Zener 6.2V (1N4735A)',
+          type: 'zener',
+          material: 'Silicon Zener',
+          Is: 25e-9,
+          n: 1.8,
+          rb: 0.5,
+          rz: 8.0,
+          Vz0: 6.14,
+          Vzk: 0.040,
+          Iz0: 0.005,
+          Rleak: 100e6,
+          vkNominal: 0.70,
+          vzNominal: 6.2,
+          specs: ['Zener 6.2 V', 'Vk ≈ 0.70 V', 'rz ≈ 8 Ω', '1N4735A']
+        },
+        'Z9V1': {
+          id: 'Z9V1',
+          label: 'Zener 9.1V (1N4739A)',
+          type: 'zener',
+          material: 'Silicon Zener',
+          Is: 25e-9,
+          n: 1.8,
+          rb: 0.5,
+          rz: 11.0,
+          Vz0: 9.02,
+          Vzk: 0.042,
+          Iz0: 0.005,
+          Rleak: 100e6,
+          vkNominal: 0.70,
+          vzNominal: 9.1,
+          specs: ['Zener 9.1 V', 'Vk ≈ 0.70 V', 'rz ≈ 11 Ω', '1N4739A']
+        }
+      };
+
+      function safeExp(arg) {
+        if (arg <= 45) {
+          var v = Math.exp(arg);
+          return { val: v, deriv: v };
+        }
+        var e45 = Math.exp(45);
+        return { val: e45 * (1 + (arg - 45)), deriv: e45 };
+      }
+
+      // Evaluate diode terminal voltage Vd and current Id as functions of internal junction voltage Vj
+      function evalDiodeJunction(dev, Vj) {
+        var nVt = dev.n * VT;
+        var fTerm = safeExp(Vj / nVt);
+        var zTerm = dev.type === 'zener' ? safeExp(-(Vj + dev.Vz0) / dev.Vzk) : { val: 0, deriv: 0 };
+
+        var Id = dev.Is * (fTerm.val - 1) - (dev.type === 'zener' ? dev.Iz0 * zTerm.val : 0) + Vj / dev.Rleak;
+        var dId = (dev.Is / nVt) * fTerm.deriv + (dev.type === 'zener' ? (dev.Iz0 / dev.Vzk) * zTerm.deriv : 0) + 1 / dev.Rleak;
+
+        // Smooth blend between bulk resistance rb (forward) and Zener dynamic resistance rz (reverse)
+        var sArg = Math.max(-30, Math.min(30, 5 * Vj));
+        var sig = 1 / (1 + Math.exp(-sArg));
+        var dSig = 5 * sig * (1 - sig);
+        var rInt = dev.rb * sig + dev.rz * (1 - sig);
+        var drInt = (dev.rb - dev.rz) * dSig;
+
+        var Vd = Vj + Id * rInt;
+        var dVd = 1 + dId * rInt + Id * drInt;
+
+        return { Id: Id, dId: dId, Vd: Vd, dVd: dVd };
+      }
+
+      // Solve Vsrc = Vd(Vj) + Id(Vj) * Rs via safeguarded Newton-Raphson + Bisection
+      function solveCircuit(dev, Rs, Vsrc) {
+        if (Math.abs(Vsrc) < 1e-12) {
+          return { Vd: 0, Id: 0, Vj: 0 };
+        }
+        var lo = -22.0;
+        var hi = 3.0;
+        var Vj = Vsrc >= 0 ? Math.min(Vsrc, 0.7) : Math.max(Vsrc, -(dev.Vz0 + 0.2));
+        if (Vj <= lo || Vj >= hi) Vj = 0.5 * (lo + hi);
+
+        for (var iter = 0; iter < 64; iter++) {
+          var st = evalDiodeJunction(dev, Vj);
+          var F = st.Vd + st.Id * Rs - Vsrc;
+          if (Math.abs(F) < 1e-11) {
+            return { Vd: st.Vd, Id: st.Id, Vj: Vj };
+          }
+          if (F < 0) lo = Vj;
+          else hi = Vj;
+
+          var dF = st.dVd + st.dId * Rs;
+          var nextVj = dF > 1e-12 ? Vj - F / dF : 0.5 * (lo + hi);
+          if (!(nextVj > lo && nextVj < hi)) {
+            nextVj = 0.5 * (lo + hi);
+          }
+          if (Math.abs(nextVj - Vj) < 1e-12) {
+            var fin = evalDiodeJunction(dev, nextVj);
+            return { Vd: fin.Vd, Id: fin.Id, Vj: nextVj };
+          }
+          Vj = nextVj;
+        }
+        var last = evalDiodeJunction(dev, Vj);
+        return { Vd: last.Vd, Id: last.Id, Vj: Vj };
+      }
+
+      // Auto-range ammeter unit: mA in Forward Bias; µA before breakdown & mA during breakdown in Reverse Bias
+      function formatCurrentAuto(IdAmps, bias) {
+        var absA = Math.abs(IdAmps);
+        if (bias === 'Forward') {
+          var mA = IdAmps * 1000;
+          return {
+            value: mA,
+            unit: 'mA',
+            text: mA.toFixed(2),
+            signedText: mA.toFixed(2) + ' mA'
+          };
+        }
+        // Reverse Bias: µA before breakdown (< 0.5 mA), mA during Zener breakdown (>= 0.5 mA)
+        if (absA >= 0.0005) {
+          var rmA = IdAmps * 1000;
+          return {
+            value: rmA,
+            unit: 'mA',
+            text: rmA.toFixed(2),
+            signedText: rmA.toFixed(2) + ' mA'
+          };
+        }
+        var uA = IdAmps * 1e6;
+        return {
+          value: uA,
+          unit: 'µA',
+          text: Math.abs(uA) < 1 ? uA.toFixed(3) : uA.toFixed(2),
+          signedText: (Math.abs(uA) < 1 ? uA.toFixed(3) : uA.toFixed(2)) + ' µA'
+        };
+      }
+
+      // =========================================================================
+      // 2. APPLICATION STATE
+      // =========================================================================
+      var state = {
+        deviceKey: '1N4007',
+        Rs: 220,
+        Vin: 0.70,
+        bias: 'Forward', // 'Forward' | 'Reverse'
+        graphRegion: 'combined', // 'combined' | 'forward' | 'reverse'
+        solution: { Vd: 0, Id: 0, Vj: 0 },
+        rows: [] // { id, bias, vin, vd, idVal, unit }
+      };
+
+      var nextRowId = 1;
+      var hoverCanvasPoint = null;
+
+      // DOM References
+      var deviceSelect = document.getElementById('device-select');
+      var deviceSpecsEl = document.getElementById('device-specs');
+      var resistorPresets = document.getElementById('resistor-presets');
+      var rsInput = document.getElementById('rs-input');
+      var vinNumeric = document.getElementById('vin-numeric');
+      var vinCoarse = document.getElementById('vin-coarse');
+      var vinFine = document.getElementById('vin-fine');
+      var coarseLabel = document.getElementById('coarse-val-label');
+      var fineLabel = document.getElementById('fine-val-label');
+      var vinMinusBtn = document.getElementById('vin-minus-btn');
+      var vinPlusBtn = document.getElementById('vin-plus-btn');
+      var regionBadge = document.getElementById('operating-region-badge');
+
+      // SVG Refs
+      var biasSwitchBtn = document.getElementById('bias-switch-btn');
+      var switchLed = document.getElementById('switch-led');
+      var switchLabel = document.getElementById('switch-label');
+      var svgVinText = document.getElementById('svg-vin-text');
+      var svgTopPol = document.getElementById('svg-top-pol');
+      var svgBotPol = document.getElementById('svg-bot-pol');
+      var svgRsLabel = document.getElementById('svg-rs-label');
+      var svgIdText = document.getElementById('svg-id-text');
+      var svgIdUnit = document.getElementById('svg-id-unit');
+      var svgVdText = document.getElementById('svg-vd-text');
+      var svgDiodeName = document.getElementById('svg-diode-name');
+      var diodeGlow = document.getElementById('diode-glow');
+      var diodeTri = document.getElementById('diode-triangle');
+      var cathodePN = document.getElementById('diode-cathode-pn');
+      var cathodeZener = document.getElementById('diode-cathode-zener');
+      var svgFlowHint = document.getElementById('svg-flow-hint');
+      var dotsLayer = document.getElementById('current-dots-layer');
+
+      // Readout & Table Refs
+      var readoutVd = document.getElementById('readout-vd');
+      var readoutId = document.getElementById('readout-id');
+      var recordBtn = document.getElementById('record-reading-btn');
+      var graphRegionSelect = document.getElementById('graph-region-select');
+      var canvas = document.getElementById('mm-graph');
+      var ctx = canvas.getContext('2d');
+      var graphTooltip = document.getElementById('graph-tooltip');
+      var obsTbody = document.getElementById('obs-tbody');
+      var emptyMsg = document.getElementById('empty-table-msg');
+      var pasteDrawer = document.getElementById('paste-drawer');
+      var pasteTextarea = document.getElementById('paste-textarea');
+      var toastEl = document.getElementById('toast');
+
+      // Parameter Refs
+      var paramVk = document.getElementById('param-vk');
+      var vkSrc = document.getElementById('vk-src');
+      var paramVz = document.getElementById('param-vz');
+      var vzSrc = document.getElementById('param-vz');
+      var vzSrcEl = document.getElementById('vz-src');
+      var paramRstatic = document.getElementById('param-rstatic');
+      var paramRd = document.getElementById('param-rd');
+      var rdSrc = document.getElementById('rd-src');
+
+      var toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2200);
+      }
+
+      // =========================================================================
+      // 3. UI & CIRCUIT UPDATE ENGINE
+      // =========================================================================
+      function syncVinControls(vin) {
+        var clamped = Math.max(0, Math.min(15, Math.round(vin * 100) / 100));
+        state.Vin = clamped;
+        vinNumeric.value = clamped.toFixed(2);
+
+        var coarse = Math.min(14, Math.floor(clamped));
+        var fine = Math.round((clamped - coarse) * 100) / 100;
+        if (clamped >= 14.999) {
+          coarse = 14;
+          fine = 1.00;
+        }
+        vinCoarse.value = coarse;
+        vinFine.value = fine.toFixed(2);
+        coarseLabel.textContent = coarse.toFixed(2) + ' V';
+        fineLabel.textContent = fine.toFixed(2) + ' V';
+      }
+
+      function updateSimulation() {
+        var dev = DEVICES[state.deviceKey];
+        var Vsrc = state.bias === 'Forward' ? state.Vin : -state.Vin;
+        state.solution = solveCircuit(dev, state.Rs, Vsrc);
+
+        // Update device specs pills
+        deviceSpecsEl.innerHTML = dev.specs.map(function (s) {
+          return '<span>' + s + '</span>';
+        }).join('');
+
+        // Update Diode SVG Symbol (PN vs Zener)
+        if (dev.type === 'zener') {
+          cathodePN.style.display = 'none';
+          cathodeZener.style.display = 'block';
+          diodeTri.setAttribute('stroke', '#f59e0b');
+        } else {
+          cathodePN.style.display = 'block';
+          cathodeZener.style.display = 'none';
+          diodeTri.setAttribute('stroke', '#22d3ee');
+        }
+        svgDiodeName.textContent = dev.id;
+
+        // Update Rs label
+        svgRsLabel.textContent = state.Rs >= 1000
+          ? 'Rs = ' + (state.Rs / 1000).toFixed(state.Rs % 1000 === 0 ? 0 : 2) + ' kΩ'
+          : 'Rs = ' + state.Rs + ' Ω';
+
+        // Update Supply & Polarity Switch SVG
+        svgVinText.textContent = state.Vin.toFixed(2) + ' V';
+        if (state.bias === 'Forward') {
+          svgTopPol.textContent = '+';
+          svgTopPol.setAttribute('fill', '#10b981');
+          svgBotPol.textContent = '−';
+          svgBotPol.setAttribute('fill', '#f43f5e');
+          switchLed.setAttribute('fill', '#10b981');
+          switchLabel.textContent = 'FORWARD BIAS';
+        } else {
+          svgTopPol.textContent = '−';
+          svgTopPol.setAttribute('fill', '#f43f5e');
+          svgBotPol.textContent = '+';
+          svgBotPol.setAttribute('fill', '#10b981');
+          switchLed.setAttribute('fill', '#f59e0b');
+          switchLabel.textContent = 'REVERSE BIAS';
+        }
+
+        // Format meters
+        var Vd = state.solution.Vd;
+        var Id = state.solution.Id;
+        var curFmt = formatCurrentAuto(Id, state.bias);
+
+        svgVdText.textContent = Vd.toFixed(2) + ' V';
+        svgIdText.textContent = curFmt.text;
+        svgIdUnit.textContent = curFmt.unit;
+
+        readoutVd.textContent = Vd.toFixed(3) + ' V';
+        readoutId.textContent = curFmt.signedText;
+
+        // Operating Region Status & Diode Glow
+        var absId = Math.abs(Id);
+        var inZenerBreakdown = state.bias === 'Reverse' && dev.type === 'zener' && absId >= 0.0005;
+        var inForwardCond = state.bias === 'Forward' && absId >= 0.0005;
+
+        if (state.Vin < 0.005) {
+          regionBadge.textContent = 'Zero Bias (Off)';
+          regionBadge.style.color = '#94a3b8';
+          regionBadge.style.background = 'rgba(148,163,184,0.12)';
+          readoutId.className = 'm-val curr';
+          svgFlowHint.textContent = 'Zero Supply Voltage — No Circuit Current';
+        } else if (state.bias === 'Forward') {
+          if (inForwardCond) {
+            regionBadge.textContent = 'Forward Conduction';
+            regionBadge.style.color = '#10b981';
+            regionBadge.style.background = 'rgba(16,185,129,0.14)';
+            svgFlowHint.textContent = 'Conventional Current: + Supply → Rs → Ammeter → Anode → Cathode → − Supply';
+          } else {
+            regionBadge.textContent = 'Below Knee (Barrier)';
+            regionBadge.style.color = '#22d3ee';
+            regionBadge.style.background = 'rgba(34,211,238,0.14)';
+            svgFlowHint.textContent = 'Depletion Barrier Opposing Flow (Below Knee Voltage)';
+          }
+          readoutId.className = 'm-val curr';
+        } else {
+          if (inZenerBreakdown) {
+            regionBadge.textContent = 'Zener Breakdown Region';
+            regionBadge.style.color = '#f59e0b';
+            regionBadge.style.background = 'rgba(245,158,11,0.16)';
+            readoutId.className = 'm-val zener';
+            svgFlowHint.textContent = 'Zener Breakdown Conduction: + Supply → Cathode → Anode → Ammeter → Rs → − Supply';
+          } else {
+            regionBadge.textContent = 'Reverse Saturation Leakage';
+            regionBadge.style.color = '#f43f5e';
+            regionBadge.style.background = 'rgba(244,63,94,0.14)';
+            readoutId.className = 'm-val curr';
+            svgFlowHint.textContent = 'Reverse Bias: Minority Carrier Leakage (' + curFmt.unit + ')';
+          }
+        }
+
+        // Glow intensity proportional to conduction current
+        var glowIntensity = Math.min(0.9, Math.pow(absId / 0.035, 0.65));
+        if (absId < 5e-6) glowIntensity = 0;
+        diodeGlow.setAttribute('opacity', glowIntensity.toFixed(3));
+        diodeGlow.setAttribute('fill', inZenerBreakdown ? '#f59e0b' : '#10b981');
+
+        updateExtractedParameters();
+        drawGraph();
+      }
+
+      // =========================================================================
+      // 4. ANIMATED CURRENT FLOW DOTS ALONG CLOSED CIRCUIT LOOP
+      // =========================================================================
+      // Closed loop waypoints (clockwise: Forward Bias conventional current direction)
+      var LOOP_POINTS = [
+        [100, 122], [100, 60], [460, 60], [460, 275], [100, 275], [100, 212]
+      ];
+      // Build segment cumulative lengths
+      var loopSegs = [];
+      var totalLoopLen = 0;
+      (function buildLoop() {
+        for (var i = 0; i < LOOP_POINTS.length; i++) {
+          var p1 = LOOP_POINTS[i];
+          var p2 = LOOP_POINTS[(i + 1) % LOOP_POINTS.length];
+          var dx = p2[0] - p1[0];
+          var dy = p2[1] - p1[1];
+          var len = Math.hypot(dx, dy);
+          // Skip inside DC supply box segment (100,212 -> 100,122) by marking hidden
+          var insideSupply = (i === LOOP_POINTS.length - 1);
+          loopSegs.push({ x1: p1[0], y1: p1[1], dx: dx, dy: dy, len: len, start: totalLoopLen, hidden: insideSupply });
+          totalLoopLen += len;
+        }
+      })();
+
+      var NUM_DOTS = 14;
+      var flowDots = [];
+      for (var d = 0; d < NUM_DOTS; d++) {
+        var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('r', '3.5');
+        c.setAttribute('fill', '#22d3ee');
+        c.setAttribute('opacity', '0');
+        dotsLayer.appendChild(c);
+        flowDots.push(c);
+      }
+
+      var flowPhase = 0;
+      var lastFrameTime = performance.now();
+
+      function pointOnLoop(dist) {
+        var dMod = ((dist % totalLoopLen) + totalLoopLen) % totalLoopLen;
+        for (var i = 0; i < loopSegs.length; i++) {
+          var s = loopSegs[i];
+          if (dMod <= s.start + s.len || i === loopSegs.length - 1) {
+            var t = (dMod - s.start) / s.len;
+            return { x: s.x1 + s.dx * t, y: s.y1 + s.dy * t, hidden: s.hidden };
+          }
+        }
+        return { x: 100, y: 60, hidden: true };
+      }
+
+      function animateDots(now) {
+        var dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+
+        if (!document.hidden) {
+          var Id = state.solution.Id;
+          var absId = Math.abs(Id);
+          // Visible speed scaling: logarithmic/power blend so uA leakage crawls and mA glides briskly
+          var speed = 0;
+          if (absId >= 1e-8) {
+            speed = 18 + 210 * Math.min(1, Math.pow(absId / 0.04, 0.42));
+          }
+          var dir = Id >= 0 ? 1 : -1;
+          flowPhase = (flowPhase + dir * speed * dt) % totalLoopLen;
+
+          var dotColor = (state.bias === 'Reverse' && DEVICES[state.deviceKey].type === 'zener' && absId >= 0.0005)
+            ? '#f59e0b'
+            : (state.bias === 'Forward' ? '#10b981' : '#f43f5e');
+
+          var visOpacity = absId < 5e-9 ? 0 : (absId < 0.0002 ? 0.5 : 0.92);
+
+          for (var i = 0; i < NUM_DOTS; i++) {
+            var pos = pointOnLoop(flowPhase + (i * totalLoopLen) / NUM_DOTS);
+            var dot = flowDots[i];
+            if (pos.hidden || visOpacity === 0) {
+              dot.setAttribute('opacity', '0');
+            } else {
+              dot.setAttribute('cx', pos.x.toFixed(1));
+              dot.setAttribute('cy', pos.y.toFixed(1));
+              dot.setAttribute('fill', dotColor);
+              dot.setAttribute('opacity', visOpacity);
+            }
+          }
+        }
+        requestAnimationFrame(animateDots);
+      }
+      requestAnimationFrame(animateDots);
+
+      // =========================================================================
+      // 5. PARAMETER EXTRACTION (Vk, Vz, Static Rdc, Dynamic rd)
+      // =========================================================================
+      function toAmps(val, unit) {
+        return unit === 'µA' || unit === 'uA' ? val * 1e-6 : val * 1e-3;
+      }
+
+      function getNormalizedRow(row) {
+        var vd = parseFloat(row.vd);
+        var idVal = parseFloat(row.idVal);
+        if (!isFinite(vd) || !isFinite(idVal)) return null;
+        var idA = toAmps(idVal, row.unit);
+        if (row.bias === 'Reverse') {
+          vd = -Math.abs(vd);
+          idA = -Math.abs(idA);
+        } else {
+          vd = Math.abs(vd);
+          idA = Math.abs(idA);
+        }
+        return { bias: row.bias, vin: parseFloat(row.vin) || 0, vd: vd, idA: idA, idVal: row.bias === 'Reverse' ? -Math.abs(idVal) : Math.abs(idVal), unit: row.unit };
+      }
+
+      function updateExtractedParameters() {
+        var dev = DEVICES[state.deviceKey];
+        var normRows = state.rows.map(getNormalizedRow).filter(Boolean);
+        var fwdRows = normRows.filter(function (r) { return r.bias === 'Forward' && r.idA > 0; })
+          .sort(function (a, b) { return a.vd - b.vd; });
+        var revRows = normRows.filter(function (r) { return r.bias === 'Reverse' && r.idA < 0; })
+          .sort(function (a, b) { return Math.abs(a.vd) - Math.abs(b.vd); });
+
+        // 1) Knee Voltage Vk (tangent extrapolation from steep forward region >= 2 mA)
+        var steepFwd = fwdRows.filter(function (r) { return r.idA >= 0.002; });
+        if (steepFwd.length >= 2) {
+          var p1 = steepFwd[steepFwd.length - 2];
+          var p2 = steepFwd[steepFwd.length - 1];
+          var dI = p2.idA - p1.idA;
+          var dV = p2.vd - p1.vd;
+          if (Math.abs(dI) > 1e-7) {
+            var vkEst = p2.vd - p2.idA * (dV / dI);
+            if (vkEst > 0.05 && vkEst < 1.5) {
+              paramVk.textContent = vkEst.toFixed(2) + ' V';
+              vkSrc.textContent = 'from data';
+            } else {
+              paramVk.textContent = dev.vkNominal.toFixed(2) + ' V';
+              vkSrc.textContent = 'model';
+            }
+          }
+        } else {
+          // Theoretical tangent at 10 mA
+          var s1 = solveCircuit(dev, 1, 1.0);
+          var v10 = dev.n * VT * Math.log(0.01 / dev.Is + 1) + 0.01 * dev.rb;
+          var v25 = dev.n * VT * Math.log(0.025 / dev.Is + 1) + 0.025 * dev.rb;
+          var vkModel = v25 - 0.025 * ((v25 - v10) / 0.015);
+          paramVk.textContent = vkModel.toFixed(2) + ' V';
+          vkSrc.textContent = 'model';
+        }
+
+        // 2) Zener Breakdown Voltage Vz
+        var revBreak = revRows.filter(function (r) { return Math.abs(r.idA) >= 0.001; });
+        if (revBreak.length >= 1) {
+          // Interpolate or pick lowest breakdown point around 5 mA
+          var best = revBreak.reduce(function (prev, curr) {
+            return Math.abs(Math.abs(curr.idA) - 0.005) < Math.abs(Math.abs(prev.idA) - 0.005) ? curr : prev;
+          });
+          paramVz.textContent = Math.abs(best.vd).toFixed(2) + ' V';
+          vzSrcEl.textContent = 'from data';
+        } else if (dev.type === 'zener') {
+          paramVz.textContent = dev.vzNominal.toFixed(2) + ' V';
+          vzSrcEl.textContent = 'model';
+        } else {
+          paramVz.textContent = 'N/A (>15V)';
+          vzSrcEl.textContent = 'P-N diode';
+        }
+
+        // 3) Static Resistance Rdc = Vd / Id at live operating point
+        var liveVd = state.solution.Vd;
+        var liveId = state.solution.Id;
+        if (Math.abs(liveId) < 1e-10) {
+          paramRstatic.textContent = '∞';
+        } else {
+          var Rdc = Math.abs(liveVd / liveId);
+          paramRstatic.textContent = formatOhms(Rdc);
+        }
+
+        // 4) Dynamic Resistance rd = dVd / dId
+        var activeRows = state.bias === 'Forward' ? steepFwd : revBreak;
+        if (activeRows.length >= 2) {
+          var a = activeRows[activeRows.length - 2];
+          var b = activeRows[activeRows.length - 1];
+          var diffI = Math.abs(b.idA - a.idA);
+          var diffV = Math.abs(b.vd - a.vd);
+          if (diffI > 1e-8) {
+            paramRd.textContent = formatOhms(diffV / diffI);
+            rdSrc.textContent = 'from data';
+            return;
+          }
+        }
+        // Fallback: instantaneous dynamic resistance at current operating point
+        var jEval = evalDiodeJunction(dev, state.solution.Vj);
+        var rdLive = jEval.dVd / jEval.dId;
+        paramRd.textContent = formatOhms(rdLive);
+        rdSrc.textContent = 'live curve';
+      }
+
+      function formatOhms(val) {
+        if (!isFinite(val) || val > 1e9) return '> 1 GΩ';
+        if (val >= 1e6) return (val / 1e6).toFixed(2) + ' MΩ';
+        if (val >= 1e3) return (val / 1e3).toFixed(2) + ' kΩ';
+        return val.toFixed(2) + ' Ω';
+      }
+
+      // =========================================================================
+      // 6. AUTHENTIC MILLIMETER (mm) GRAPH PAPER PLOTTER (#mm-graph)
+      // =========================================================================
+      function niceStep(maxVal, targetMajorDivs) {
+        if (maxVal <= 0) return 1;
+        var raw = maxVal / targetMajorDivs;
+        var pow10 = Math.pow(10, Math.floor(Math.log10(raw)));
+        var norm = raw / pow10;
+        var mult = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
+        return mult * pow10;
+      }
+
+      function formatTickNum(v) {
+        if (Math.abs(v) < 1e-9) return '0';
+        var abs = Math.abs(v);
+        if (abs >= 10) return Math.round(v).toString();
+        if (abs >= 1) return Number(v.toFixed(1)).toString();
+        if (abs >= 0.1) return Number(v.toFixed(2)).toString();
+        return Number(v.toFixed(3)).toString();
+      }
+
+      // Store plotted user points in screen coordinates for interactive hover tooltip
+      var plottedScreenPoints = [];
+
+      function drawGraph(customCtx, customW, customH) {
+        var targetCtx = customCtx || ctx;
+        var dpr = customCtx ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+        var rect = canvas.getBoundingClientRect();
+        var cssW = customW || Math.max(300, Math.floor(rect.width));
+        var cssH = customH || Math.max(260, Math.floor(rect.height));
+
+        if (!customCtx) {
+          if (canvas.width !== cssW * dpr || canvas.height !== cssH * dpr) {
+            canvas.width = cssW * dpr;
+            canvas.height = cssH * dpr;
+          }
+          targetCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        var dev = DEVICES[state.deviceKey];
+        var region = state.graphRegion;
+        var normRows = state.rows.map(getNormalizedRow).filter(Boolean);
+
+        // Background: Deep Dark-Mode Millimeter Graph Paper
+        targetCtx.fillStyle = '#06111a';
+        targetCtx.fillRect(0, 0, cssW, cssH);
+
+        // Margins
+        var padL = 52;
+        var padR = 24;
+        var padT = 26;
+        var padB = 38;
+        var plotW = cssW - padL - padR;
+        var plotH = cssH - padT - padB;
+
+        // Quantize major 10mm cm-squares nicely
+        var approxMajorPx = Math.max(36, Math.min(54, Math.floor(Math.min(plotW, plotH) / 8)));
+        var mmPx = approxMajorPx / 10; // exact pixel per 1mm subdivision
+
+        // Origin placement (snapped cleanly to a 10mm major line!)
+        var originX, originY;
+        var majLeft, majRight, majUp, majDown;
+        var totalCols = Math.floor(plotW / approxMajorPx);
+        var totalRows = Math.floor(plotH / approxMajorPx);
+        var gridW = totalCols * approxMajorPx;
+        var gridH = totalRows * approxMajorPx;
+        var gLeft = padL + Math.floor((plotW - gridW) / 2);
+        var gTop = padT + Math.floor((plotH - gridH) / 2);
+
+        if (region === 'forward') {
+          majLeft = 1;
+          majRight = Math.max(2, totalCols - 1);
+          majDown = 1;
+          majUp = Math.max(2, totalRows - 1);
+        } else if (region === 'reverse') {
+          majRight = 1;
+          majLeft = Math.max(2, totalCols - 1);
+          majUp = 1;
+          majDown = Math.max(2, totalRows - 1);
+        } else {
+          // Combined 4-quadrant: centered origin
+          majLeft = Math.floor(totalCols / 2);
+          majRight = totalCols - majLeft;
+          majUp = Math.floor(totalRows / 2);
+          majDown = totalRows - majUp;
+        }
+
+        originX = gLeft + majLeft * approxMajorPx;
+        originY = gTop + majUp * approxMajorPx;
+
+        // Draw 1mm, 5mm, and 10mm authentic millimeter gridlines
+        var totalMmX = totalCols * 10;
+        var totalMmY = totalRows * 10;
+
+        // 1mm fine lines
+        targetCtx.beginPath();
+        targetCtx.strokeStyle = 'rgba(20, 62, 86, 0.36)';
+        targetCtx.lineWidth = 0.6;
+        for (var mx = 0; mx <= totalMmX; mx++) {
+          if (mx % 5 === 0) continue;
+          var x1 = gLeft + mx * mmPx;
+          targetCtx.moveTo(x1, gTop);
+          targetCtx.lineTo(x1, gTop + gridH);
+        }
+        for (var my = 0; my <= totalMmY; my++) {
+          if (my % 5 === 0) continue;
+          var y1 = gTop + my * mmPx;
+          targetCtx.moveTo(gLeft, y1);
+          targetCtx.lineTo(gLeft + gridW, y1);
+        }
+        targetCtx.stroke();
+
+        // 5mm medium subdivisions
+        targetCtx.beginPath();
+        targetCtx.strokeStyle = 'rgba(28, 92, 122, 0.52)';
+        targetCtx.lineWidth = 0.85;
+        for (var mx5 = 0; mx5 <= totalMmX; mx5 += 5) {
+          if (mx5 % 10 === 0) continue;
+          var x5 = gLeft + mx5 * mmPx;
+          targetCtx.moveTo(x5, gTop);
+          targetCtx.lineTo(x5, gTop + gridH);
+        }
+        for (var my5 = 0; my5 <= totalMmY; my5 += 5) {
+          if (my5 % 10 === 0) continue;
+          var y5 = gTop + my5 * mmPx;
+          targetCtx.moveTo(gLeft, y5);
+          targetCtx.lineTo(gLeft + gridW, y5);
+        }
+        targetCtx.stroke();
+
+        // 10mm bold major squares
+        targetCtx.beginPath();
+        targetCtx.strokeStyle = 'rgba(42, 132, 168, 0.72)';
+        targetCtx.lineWidth = 1.15;
+        for (var cx = 0; cx <= totalCols; cx++) {
+          var x10 = gLeft + cx * approxMajorPx;
+          targetCtx.moveTo(x10, gTop);
+          targetCtx.lineTo(x10, gTop + gridH);
+        }
+        for (var cy = 0; cy <= totalRows; cy++) {
+          var y10 = gTop + cy * approxMajorPx;
+          targetCtx.moveTo(gLeft, y10);
+          targetCtx.lineTo(gLeft + gridW, y10);
+        }
+        targetCtx.stroke();
+
+        // Determine dynamic authentic scales per quadrant (+X, -X, +Y, -Y)
+        var maxUserVf = 0, maxUserIfMa = 0, maxUserVr = 0, maxUserIrA = 0;
+        normRows.forEach(function (r) {
+          if (r.bias === 'Forward') {
+            maxUserVf = Math.max(maxUserVf, Math.abs(r.vd));
+            maxUserIfMa = Math.max(maxUserIfMa, Math.abs(r.idA) * 1000);
+          } else {
+            maxUserVr = Math.max(maxUserVr, Math.abs(r.vd));
+            maxUserIrA = Math.max(maxUserIrA, Math.abs(r.idA));
+          }
+        });
+
+        // Forward +X scale (V per 10mm div) and +Y scale (mA per 10mm div)
+        var targetVfMax = Math.max(dev.material === 'Germanium' ? 0.5 : 0.9, maxUserVf * 1.15);
+        if (state.bias === 'Forward') targetVfMax = Math.max(targetVfMax, Math.abs(state.solution.Vd) * 1.12);
+        var scalePosX = niceStep(targetVfMax, Math.max(2, majRight));
+
+        // Max forward current at Rs & 15V or 50 mA baseline
+        var maxCircuitIfMa = Math.min(80, Math.max(25, (15 / Math.max(50, state.Rs)) * 1000));
+        var targetIfMax = Math.max(maxCircuitIfMa, maxUserIfMa * 1.15);
+        if (state.bias === 'Forward') targetIfMax = Math.max(targetIfMax, Math.abs(state.solution.Id) * 1000 * 1.15);
+        var scalePosY_mA = niceStep(targetIfMax, Math.max(2, majUp));
+
+        // Reverse -X scale (V per 10mm div) and -Y scale (mA or uA per 10mm div)
+        var targetVrMax = dev.type === 'zener'
+          ? Math.max(dev.vzNominal * 1.35, maxUserVr * 1.15, 6)
+          : Math.max(15, maxUserVr * 1.1);
+        if (state.bias === 'Reverse') targetVrMax = Math.max(targetVrMax, Math.abs(state.solution.Vd) * 1.12);
+        var scaleNegX = niceStep(targetVrMax, Math.max(2, majLeft));
+
+        // Decide whether -Y axis is in mA (Zener or >=0.5mA user data) or µA (P-N junction leakage)
+        var revUsesMa = (dev.type === 'zener') || (maxUserIrA >= 0.0005) || (state.bias === 'Reverse' && Math.abs(state.solution.Id) >= 0.0005);
+        var scaleNegY_unit = revUsesMa ? 'mA' : 'µA';
+        var scaleNegY_val;
+        if (revUsesMa) {
+          var maxCircuitIrMa = Math.min(80, Math.max(25, ((15 - (dev.vzNominal || 5)) / Math.max(50, state.Rs)) * 1000));
+          var targetIrMa = Math.max(maxCircuitIrMa, maxUserIrA * 1000 * 1.15, 20);
+          if (state.bias === 'Reverse') targetIrMa = Math.max(targetIrMa, Math.abs(state.solution.Id) * 1000 * 1.15);
+          scaleNegY_val = niceStep(targetIrMa, Math.max(2, majDown));
+        } else {
+          // uA scale for 1N4007 / OA79 reverse leakage
+          var leakAt15V_uA = Math.abs(evalDiodeJunction(dev, -15).Id) * 1e6;
+          var targetIrUa = Math.max(leakAt15V_uA * 1.25, maxUserIrA * 1e6 * 1.2, dev.id === '1N4007' ? 0.2 : 10);
+          scaleNegY_val = niceStep(targetIrUa, Math.max(2, majDown));
+        }
+
+        // Coordinate mapping helpers
+        function mapX(vd) {
+          if (vd >= 0) return originX + (vd / scalePosX) * approxMajorPx;
+          return originX + (vd / scaleNegX) * approxMajorPx; // vd < 0 moves left
+        }
+        function mapY(idAmps) {
+          if (idAmps >= 0) {
+            var mA = idAmps * 1000;
+            return originY - (mA / scalePosY_mA) * approxMajorPx;
+          }
+          var revMag = revUsesMa ? (idAmps * 1000) : (idAmps * 1e6); // negative
+          return originY - (revMag / scaleNegY_val) * approxMajorPx; // moves down
+        }
+
+        // Draw Main X and Y Axes
+        targetCtx.save();
+        targetCtx.strokeStyle = '#94a3b8';
+        targetCtx.lineWidth = 1.8;
+        targetCtx.beginPath();
+        // Horizontal V axis
+        targetCtx.moveTo(gLeft, originY);
+        targetCtx.lineTo(gLeft + gridW, originY);
+        // Vertical I axis
+        targetCtx.moveTo(originX, gTop);
+        targetCtx.lineTo(originX, gTop + gridH);
+        targetCtx.stroke();
+
+        // Axis Arrows
+        targetCtx.fillStyle = '#94a3b8';
+        // +X arrow
+        targetCtx.beginPath();
+        targetCtx.moveTo(gLeft + gridW + 5, originY);
+        targetCtx.lineTo(gLeft + gridW - 4, originY - 4);
+        targetCtx.lineTo(gLeft + gridW - 4, originY + 4);
+        targetCtx.fill();
+        // -X arrow
+        targetCtx.beginPath();
+        targetCtx.moveTo(gLeft - 5, originY);
+        targetCtx.lineTo(gLeft + 4, originY - 4);
+        targetCtx.lineTo(gLeft + 4, originY + 4);
+        targetCtx.fill();
+        // +Y arrow
+        targetCtx.beginPath();
+        targetCtx.moveTo(originX, gTop - 5);
+        targetCtx.lineTo(originX - 4, gTop + 4);
+        targetCtx.lineTo(originX + 4, gTop + 4);
+        targetCtx.fill();
+        // -Y arrow
+        targetCtx.beginPath();
+        targetCtx.moveTo(originX, gTop + gridH + 5);
+        targetCtx.lineTo(originX - 4, gTop + gridH - 4);
+        targetCtx.lineTo(originX + 4, gTop + gridH - 4);
+        targetCtx.fill();
+
+        // Tick Labels along Axes
+        targetCtx.font = '10px ui-monospace, Menlo, Consolas, monospace';
+        targetCtx.fillStyle = '#cbd5e1';
+
+        // +X ticks
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'top';
+        for (var kx = 1; kx <= majRight; kx++) {
+          var tx = originX + kx * approxMajorPx;
+          targetCtx.fillText(formatTickNum(kx * scalePosX), tx, originY + 5);
+        }
+        // -X ticks
+        for (var kxn = 1; kxn <= majLeft; kxn++) {
+          var txn = originX - kxn * approxMajorPx;
+          targetCtx.fillText('-' + formatTickNum(kxn * scaleNegX), txn, originY + 5);
+        }
+
+        // +Y ticks
+        targetCtx.textAlign = 'right';
+        targetCtx.textBaseline = 'middle';
+        for (var ky = 1; ky <= majUp; ky++) {
+          var ty = originY - ky * approxMajorPx;
+          targetCtx.fillText(formatTickNum(ky * scalePosY_mA), originX - 6, ty);
+        }
+        // -Y ticks
+        for (var kyn = 1; kyn <= majDown; kyn++) {
+          var tyn = originY + kyn * approxMajorPx;
+          targetCtx.fillText('-' + formatTickNum(kyn * scaleNegY_val), originX - 6, tyn);
+        }
+
+        // Origin '0'
+        targetCtx.textAlign = 'right';
+        targetCtx.textBaseline = 'top';
+        targetCtx.fillStyle = '#94a3b8';
+        targetCtx.fillText('0', originX - 5, originY + 4);
+
+        // Axis End Titles
+        targetCtx.font = 'bold 11px system-ui, sans-serif';
+        targetCtx.fillStyle = '#22d3ee';
+        targetCtx.textAlign = 'right';
+        targetCtx.textBaseline = 'bottom';
+        targetCtx.fillText('+V_F (V)', gLeft + gridW - 2, originY - 6);
+
+        targetCtx.fillStyle = '#f59e0b';
+        targetCtx.textAlign = 'left';
+        targetCtx.fillText('-V_R (V)', gLeft + 4, originY - 6);
+
+        targetCtx.fillStyle = '#10b981';
+        targetCtx.textAlign = 'left';
+        targetCtx.textBaseline = 'top';
+        targetCtx.fillText('+I_F (mA)', originX + 7, gTop + 2);
+
+        targetCtx.fillStyle = '#f43f5e';
+        targetCtx.textBaseline = 'bottom';
+        targetCtx.fillText('-I_R (' + scaleNegY_unit + ')', originX + 7, gTop + gridH - 2);
+        targetCtx.restore();
+
+        // Clip curves strictly inside millimeter grid box
+        targetCtx.save();
+        targetCtx.beginPath();
+        targetCtx.rect(gLeft, gTop, gridW, gridH);
+        targetCtx.clip();
+
+        // 1) Plot Theoretical Characteristic Curve
+        var maxXposV = majRight * scalePosX;
+        var maxXnegV = majLeft * scaleNegX;
+        var maxYposA = (majUp * scalePosY_mA) / 1000;
+        var maxYnegA = revUsesMa ? (majDown * scaleNegY_val) / 1000 : (majDown * scaleNegY_val) / 1e6;
+
+        // Forward theoretical branch (Vj >= 0)
+        if (region !== 'reverse') {
+          targetCtx.beginPath();
+          targetCtx.strokeStyle = 'rgba(16, 185, 129, 0.85)';
+          targetCtx.lineWidth = 2.2;
+          var startedF = false;
+          for (var vj = 0; vj <= 1.6; vj += 0.005) {
+            var stF = evalDiodeJunction(dev, vj);
+            if (stF.Vd > maxXposV * 1.15 || stF.Id > maxYposA * 1.2) {
+              var pxLast = mapX(stF.Vd);
+              var pyLast = mapY(stF.Id);
+              if (startedF) targetCtx.lineTo(pxLast, pyLast);
+              break;
+            }
+            var pxF = mapX(stF.Vd);
+            var pyF = mapY(stF.Id);
+            if (!startedF) {
+              targetCtx.moveTo(pxF, pyF);
+              startedF = true;
+            } else {
+              targetCtx.lineTo(pxF, pyF);
+            }
+          }
+          targetCtx.stroke();
+        }
+
+        // Reverse theoretical branch (Vj <= 0)
+        if (region !== 'forward') {
+          targetCtx.beginPath();
+          targetCtx.strokeStyle = dev.type === 'zener' ? 'rgba(245, 158, 11, 0.88)' : 'rgba(244, 63, 94, 0.82)';
+          targetCtx.lineWidth = 2.2;
+          var startedR = false;
+          // Adaptive fine sampling around Zener breakdown
+          var vjList = [];
+          var vz = dev.Vz0;
+          for (var vr = 0; vr >= -Math.min(maxXnegV * 1.15, 18); vr -= 0.05) {
+            vjList.push(vr);
+            if (dev.type === 'zener' && Math.abs(vr + vz) < 0.8) {
+              for (var sub = 1; sub <= 8; sub++) {
+                vjList.push(vr - sub * 0.0055);
+              }
+            }
+          }
+          for (var ri = 0; ri < vjList.length; ri++) {
+            var stR = evalDiodeJunction(dev, vjList[ri]);
+            var pxR = mapX(stR.Vd);
+            var pyR = mapY(stR.Id);
+            if (!startedR) {
+              targetCtx.moveTo(pxR, pyR);
+              startedR = true;
+            } else {
+              targetCtx.lineTo(pxR, pyR);
+            }
+            if (Math.abs(stR.Vd) > maxXnegV * 1.15 || Math.abs(stR.Id) > maxYnegA * 1.25) break;
+          }
+          targetCtx.stroke();
+        }
+
+        // 2) Live Operating Point Target Cursor
+        var liveX = mapX(state.solution.Vd);
+        var liveY = mapY(state.solution.Id);
+        if (liveX >= gLeft - 10 && liveX <= gLeft + gridW + 10 && liveY >= gTop - 10 && liveY <= gTop + gridH + 10) {
+          targetCtx.beginPath();
+          targetCtx.arc(liveX, liveY, 6.5, 0, Math.PI * 2);
+          targetCtx.fillStyle = 'rgba(34, 211, 238, 0.25)';
+          targetCtx.fill();
+          targetCtx.lineWidth = 1.6;
+          targetCtx.strokeStyle = '#22d3ee';
+          targetCtx.stroke();
+
+          targetCtx.beginPath();
+          targetCtx.arc(liveX, liveY, 2.4, 0, Math.PI * 2);
+          targetCtx.fillStyle = '#22d3ee';
+          targetCtx.fill();
+        }
+
+        // 3) Plot User-Recorded / Manual Table Points as Circled Crosses (⊙)
+        plottedScreenPoints = [];
+        normRows.forEach(function (r, idx) {
+          if (region === 'forward' && r.bias !== 'Forward') return;
+          if (region === 'reverse' && r.bias !== 'Reverse') return;
+
+          var sx = mapX(r.vd);
+          var sy = mapY(r.idA);
+          var ptColor = r.bias === 'Forward' ? '#22d3ee' : '#fbbf24';
+
+          // Outer circle
+          targetCtx.beginPath();
+          targetCtx.arc(sx, sy, 5.2, 0, Math.PI * 2);
+          targetCtx.fillStyle = 'rgba(6, 17, 26, 0.85)';
+          targetCtx.fill();
+          targetCtx.lineWidth = 1.6;
+          targetCtx.strokeStyle = ptColor;
+          targetCtx.stroke();
+
+          // Inner cross (+)
+          targetCtx.beginPath();
+          targetCtx.moveTo(sx - 3.0, sy);
+          targetCtx.lineTo(sx + 3.0, sy);
+          targetCtx.moveTo(sx, sy - 3.0);
+          targetCtx.lineTo(sx, sy + 3.0);
+          targetCtx.lineWidth = 1.3;
+          targetCtx.strokeStyle = '#f8fafc';
+          targetCtx.stroke();
+
+          plottedScreenPoints.push({
+            x: sx,
+            y: sy,
+            rowIndex: idx + 1,
+            row: r
+          });
+        });
+
+        targetCtx.restore(); // end grid clip
+
+        // 4) Authentic Scale Box (Top-Right or Top-Left corner cleanly placed)
+        var boxW = 204;
+        var boxH = region === 'combined' ? 76 : 56;
+        var boxX = (region === 'reverse') ? (gLeft + 10) : (gLeft + gridW - boxW - 10);
+        var boxY = (region === 'reverse') ? (gTop + gridH - boxH - 10) : (gTop + 10);
+
+        targetCtx.save();
+        targetCtx.fillStyle = 'rgba(6, 14, 24, 0.90)';
+        targetCtx.strokeStyle = '#2b4c65';
+        targetCtx.lineWidth = 1.1;
+        roundRect(targetCtx, boxX, boxY, boxW, boxH, 6);
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        targetCtx.fillStyle = '#22d3ee';
+        targetCtx.font = 'bold 10px ui-monospace, monospace';
+        targetCtx.textAlign = 'left';
+        targetCtx.textBaseline = 'top';
+        targetCtx.fillText('SCALE (10 mm = 1 Major Div)', boxX + 8, boxY + 6);
+
+        targetCtx.fillStyle = '#e2e8f0';
+        targetCtx.font = '10px ui-monospace, monospace';
+        if (region === 'combined') {
+          targetCtx.fillText('+X: 10 div = ' + formatTickNum(scalePosX * 10) + ' V (' + formatTickNum(scalePosX) + ' V/div)', boxX + 8, boxY + 22);
+          targetCtx.fillText('-X: 10 div = ' + formatTickNum(scaleNegX * 10) + ' V (' + formatTickNum(scaleNegX) + ' V/div)', boxX + 8, boxY + 35);
+          targetCtx.fillText('+Y: 10 div = ' + formatTickNum(scalePosY_mA * 10) + ' mA (' + formatTickNum(scalePosY_mA) + '/div)', boxX + 8, boxY + 48);
+          targetCtx.fillText('-Y: 10 div = ' + formatTickNum(scaleNegY_val * 10) + ' ' + scaleNegY_unit + ' (' + formatTickNum(scaleNegY_val) + '/div)', boxX + 8, boxY + 61);
+        } else if (region === 'forward') {
+          targetCtx.fillText('+X: 10 div = ' + formatTickNum(scalePosX * 10) + ' V (' + formatTickNum(scalePosX) + ' V/div)', boxX + 8, boxY + 23);
+          targetCtx.fillText('+Y: 10 div = ' + formatTickNum(scalePosY_mA * 10) + ' mA (' + formatTickNum(scalePosY_mA) + ' mA/div)', boxX + 8, boxY + 38);
+        } else {
+          targetCtx.fillText('-X: 10 div = ' + formatTickNum(scaleNegX * 10) + ' V (' + formatTickNum(scaleNegX) + ' V/div)', boxX + 8, boxY + 23);
+          targetCtx.fillText('-Y: 10 div = ' + formatTickNum(scaleNegY_val * 10) + ' ' + scaleNegY_unit + ' (' + formatTickNum(scaleNegY_val) + ' ' + scaleNegY_unit + '/div)', boxX + 8, boxY + 38);
+        }
+        targetCtx.restore();
+
+        // Top Legend Strip
+        targetCtx.save();
+        targetCtx.font = '10.5px system-ui, sans-serif';
+        targetCtx.fillStyle = '#94a3b8';
+        targetCtx.textAlign = 'left';
+        targetCtx.textBaseline = 'top';
+        targetCtx.fillText(dev.label + '  ·  Theory Curve (solid)  ·  Recorded Points (⊙)', gLeft, 7);
+        targetCtx.restore();
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.lineTo(x + w - r, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + r);
+        c.lineTo(x + w, y + h - r);
+        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        c.lineTo(x + r, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - r);
+        c.lineTo(x, y + r);
+        c.quadraticCurveTo(x, y, x + r, y);
+        c.closePath();
+      }
+
+      // Hover Tooltip on Graph Canvas
+      canvas.addEventListener('mousemove', function (e) {
+        var rect = canvas.getBoundingClientRect();
+        var mx = e.clientX - rect.left;
+        var my = e.clientY - rect.top;
+        var nearest = null;
+        var minDist = 14;
+        for (var i = 0; i < plottedScreenPoints.length; i++) {
+          var pt = plottedScreenPoints[i];
+          var d = Math.hypot(pt.x - mx, pt.y - my);
+          if (d < minDist) {
+            minDist = d;
+            nearest = pt;
+          }
+        }
+        if (nearest) {
+          var r = nearest.row;
+          var dispI = r.unit === 'µA' || r.unit === 'uA' ? (r.idA * 1e6).toFixed(2) + ' µA' : (r.idA * 1000).toFixed(2) + ' mA';
+          graphTooltip.textContent = '#' + nearest.rowIndex + ' (' + r.bias + ') · VD = ' + r.vd.toFixed(3) + ' V, ID = ' + dispI;
+          graphTooltip.style.display = 'block';
+          graphTooltip.style.left = Math.min(rect.width - 210, Math.max(8, nearest.x + 10)) + 'px';
+          graphTooltip.style.top = Math.max(8, nearest.y - 30) + 'px';
+        } else {
+          graphTooltip.style.display = 'none';
+        }
+      });
+
+      canvas.addEventListener('mouseleave', function () {
+        graphTooltip.style.display = 'none';
+      });
+
+      // Responsive Canvas ResizeObserver
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(function () {
+          drawGraph();
+        });
+        ro.observe(canvas);
+      } else {
+        window.addEventListener('resize', function () { drawGraph(); });
+      }
+
+      // =========================================================================
+      // 7. OBSERVATION TABLE, MANUAL EDITING, PASTE & CSV EXPORT
+      // =========================================================================
+      function renderTable() {
+        obsTbody.innerHTML = '';
+        if (state.rows.length === 0) {
+          emptyMsg.style.display = 'block';
+          updateExtractedParameters();
+          drawGraph();
+          return;
+        }
+        emptyMsg.style.display = 'none';
+
+        state.rows.forEach(function (row, idx) {
+          var tr = document.createElement('tr');
+
+          // Index
+          var tdIdx = document.createElement('td');
+          tdIdx.className = 'row-idx';
+          tdIdx.textContent = idx + 1;
+          tr.appendChild(tdIdx);
+
+          // Bias Mode Select
+          var tdBias = document.createElement('td');
+          var selBias = document.createElement('select');
+          selBias.className = 'cell-select';
+          selBias.innerHTML = '<option value="Forward">Forward</option><option value="Reverse">Reverse</option>';
+          selBias.value = row.bias;
+          selBias.addEventListener('change', function () {
+            row.bias = selBias.value;
+            updateExtractedParameters();
+            drawGraph();
+          });
+          tdBias.appendChild(selBias);
+          tr.appendChild(tdBias);
+
+          // Vin
+          var tdVin = createEditableCell(row.vin, function (val) {
+            row.vin = val;
+          });
+          tr.appendChild(tdVin);
+
+          // VD
+          var tdVd = createEditableCell(row.vd, function (val) {
+            row.vd = val;
+            updateExtractedParameters();
+            drawGraph();
+          });
+          tr.appendChild(tdVd);
+
+          // ID
+          var tdId = createEditableCell(row.idVal, function (val) {
+            row.idVal = val;
+            updateExtractedParameters();
+            drawGraph();
+          });
+          tr.appendChild(tdId);
+
+          // Unit Select
+          var tdUnit = document.createElement('td');
+          var selUnit = document.createElement('select');
+          selUnit.className = 'cell-select';
+          selUnit.style.minWidth = '64px';
+          selUnit.innerHTML = '<option value="mA">mA</option><option value="µA">µA</option>';
+          selUnit.value = row.unit;
+          selUnit.addEventListener('change', function () {
+            row.unit = selUnit.value;
+            updateExtractedParameters();
+            drawGraph();
+          });
+          tdUnit.appendChild(selUnit);
+          tr.appendChild(tdUnit);
+
+          // Delete button
+          var tdDel = document.createElement('td');
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'del-row-btn';
+          delBtn.title = 'Delete Row';
+          delBtn.innerHTML = '&times;';
+          delBtn.addEventListener('click', function () {
+            state.rows = state.rows.filter(function (r) { return r.id !== row.id; });
+            renderTable();
+          });
+          tdDel.appendChild(delBtn);
+          tr.appendChild(tdDel);
+
+          obsTbody.appendChild(tr);
+        });
+
+        updateExtractedParameters();
+        drawGraph();
+      }
+
+      function createEditableCell(initialVal, onUpdate) {
+        var td = document.createElement('td');
+        var inp = document.createElement('input');
+        inp.type = 'text';
+        inp.inputMode = 'decimal';
+        inp.className = 'cell-input';
+        inp.value = initialVal;
+        inp.addEventListener('input', function () {
+          onUpdate(inp.value.trim());
+        });
+        td.appendChild(inp);
+        return td;
+      }
+
+      function recordCurrentReading() {
+        var curFmt = formatCurrentAuto(state.solution.Id, state.bias);
+        state.rows.push({
+          id: nextRowId++,
+          bias: state.bias,
+          vin: state.Vin.toFixed(2),
+          vd: state.solution.Vd.toFixed(3),
+          idVal: curFmt.text,
+          unit: curFmt.unit
+        });
+        renderTable();
+        showToast('Recorded: VD = ' + state.solution.Vd.toFixed(3) + ' V, ID = ' + curFmt.signedText);
+      }
+
+      // Parse pasted CSV / Tab / Space data
+      function parseAndImportPastedData(rawText) {
+        var lines = rawText.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        var added = 0;
+
+        lines.forEach(function (line) {
+          // Skip header rows containing words like Voltage/Bias/Diode without numbers
+          var cols = line.split(/[\t,;]+/).map(function (c) { return c.trim(); }).filter(Boolean);
+          if (cols.length < 2) {
+            cols = line.split(/\s+/).map(function (c) { return c.trim(); }).filter(Boolean);
+          }
+          if (cols.length < 2) return;
+
+          var bias = state.bias;
+          var unit = 'mA';
+          var nums = [];
+
+          cols.forEach(function (tok) {
+            var low = tok.toLowerCase();
+            if (low === 'forward' || low === 'fwd' || low === 'fb') {
+              bias = 'Forward';
+            } else if (low === 'reverse' || low === 'rev' || low === 'rb') {
+              bias = 'Reverse';
+            } else if (low === 'ma') {
+              unit = 'mA';
+            } else if (low === 'ua' || low === 'µa' || low === 'microa') {
+              unit = 'µA';
+            } else {
+              var n = parseFloat(tok.replace(/[^\d.\-+eE]/g, ''));
+              if (isFinite(n)) nums.push(n);
+            }
+          });
+
+          if (nums.length >= 3) {
+            // Assume Vin, VD, ID
+            if (nums[1] < 0 || nums[2] < 0) bias = 'Reverse';
+            state.rows.push({
+              id: nextRowId++,
+              bias: bias,
+              vin: nums[0].toFixed(2),
+              vd: nums[1].toFixed(3),
+              idVal: nums[2].toFixed(2),
+              unit: unit
+            });
+            added++;
+          } else if (nums.length === 2) {
+            // Assume VD, ID
+            if (nums[0] < 0 || nums[1] < 0) bias = 'Reverse';
+            state.rows.push({
+              id: nextRowId++,
+              bias: bias,
+              vin: '—',
+              vd: nums[0].toFixed(3),
+              idVal: nums[1].toFixed(2),
+              unit: unit
+            });
+            added++;
+          }
+        });
+
+        if (added > 0) {
+          renderTable();
+          pasteTextarea.value = '';
+          pasteDrawer.classList.remove('open');
+          showToast('Imported ' + added + ' lab row' + (added > 1 ? 's' : '') + ' onto graph');
+        } else {
+          showToast('Could not detect numeric columns. Check format.');
+        }
+      }
+
+      // =========================================================================
+      // 8. EVENT LISTENERS
+      // =========================================================================
+      deviceSelect.addEventListener('change', function () {
+        state.deviceKey = deviceSelect.value;
+        updateSimulation();
+      });
+
+      resistorPresets.addEventListener('click', function (e) {
+        var btn = e.target.closest('.preset-btn');
+        if (!btn) return;
+        var val = parseFloat(btn.getAttribute('data-rs'));
+        state.Rs = val;
+        rsInput.value = val;
+        resistorPresets.querySelectorAll('.preset-btn').forEach(function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+        updateSimulation();
+      });
+
+      rsInput.addEventListener('input', function () {
+        var val = parseFloat(rsInput.value);
+        if (!isFinite(val) || val < 10) return;
+        state.Rs = val;
+        resistorPresets.querySelectorAll('.preset-btn').forEach(function (b) {
+          b.classList.toggle('active', parseFloat(b.getAttribute('data-rs')) === val);
+        });
+        updateSimulation();
+      });
+
+      function onSlidersChange() {
+        var c = parseFloat(vinCoarse.value) || 0;
+        var f = parseFloat(vinFine.value) || 0;
+        var total = Math.min(15, c + f);
+        state.Vin = Math.round(total * 100) / 100;
+        vinNumeric.value = state.Vin.toFixed(2);
+        coarseLabel.textContent = c.toFixed(2) + ' V';
+        fineLabel.textContent = f.toFixed(2) + ' V';
+        updateSimulation();
+      }
+
+      vinCoarse.addEventListener('input', onSlidersChange);
+      vinFine.addEventListener('input', onSlidersChange);
+
+      vinNumeric.addEventListener('change', function () {
+        var v = parseFloat(vinNumeric.value);
+        if (!isFinite(v)) v = 0;
+        syncVinControls(v);
+        updateSimulation();
+      });
+
+      vinMinusBtn.addEventListener('click', function () {
+        syncVinControls(state.Vin - 0.05);
+        updateSimulation();
+      });
+
+      vinPlusBtn.addEventListener('click', function () {
+        syncVinControls(state.Vin + 0.05);
+        updateSimulation();
+      });
+
+      function toggleBiasPolarity() {
+        state.bias = state.bias === 'Forward' ? 'Reverse' : 'Forward';
+        updateSimulation();
+      }
+
+      biasSwitchBtn.addEventListener('click', toggleBiasPolarity);
+      biasSwitchBtn.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleBiasPolarity();
+        }
+      });
+
+      recordBtn.addEventListener('click', recordCurrentReading);
+
+      graphRegionSelect.addEventListener('change', function () {
+        state.graphRegion = graphRegionSelect.value;
+        drawGraph();
+      });
+
+      document.getElementById('add-row-btn').addEventListener('click', function () {
+        state.rows.push({
+          id: nextRowId++,
+          bias: state.bias,
+          vin: state.Vin.toFixed(2),
+          vd: '0.000',
+          idVal: '0.00',
+          unit: state.bias === 'Forward' ? 'mA' : 'µA'
+        });
+        renderTable();
+      });
+
+      document.getElementById('toggle-paste-btn').addEventListener('click', function () {
+        pasteDrawer.classList.toggle('open');
+        if (pasteDrawer.classList.contains('open')) pasteTextarea.focus();
+      });
+
+      document.getElementById('cancel-paste-btn').addEventListener('click', function () {
+        pasteDrawer.classList.remove('open');
+      });
+
+      document.getElementById('import-paste-btn').addEventListener('click', function () {
+        parseAndImportPastedData(pasteTextarea.value);
+      });
+
+      document.getElementById('clear-table-btn').addEventListener('click', function () {
+        if (state.rows.length === 0) return;
+        state.rows = [];
+        renderTable();
+        showToast('Observation table cleared');
+      });
+
+      document.getElementById('export-csv-btn').addEventListener('click', function () {
+        if (state.rows.length === 0) {
+          showToast('No observations to export');
+          return;
+        }
+        var lines = ['S.No,Bias Mode,Supply Vin (V),Diode VD (V),Diode ID,Unit'];
+        state.rows.forEach(function (r, i) {
+          lines.push([i + 1, r.bias, r.vin, r.vd, r.idVal, r.unit].join(','));
+        });
+        var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'sem1-exp04-' + state.deviceKey.toLowerCase() + '-observations.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Exported observations CSV');
+      });
+
+      document.getElementById('download-png-btn').addEventListener('click', function () {
+        var exportCanvas = document.createElement('canvas');
+        exportCanvas.width = 1100;
+        exportCanvas.height = 760;
+        var exCtx = exportCanvas.getContext('2d');
+        drawGraph(exCtx, 1100, 760);
+        var link = document.createElement('a');
+        link.download = 'sem1-exp04-' + state.deviceKey.toLowerCase() + '-iv-graph.png';
+        link.href = exportCanvas.toDataURL('image/png');
+        link.click();
+        showToast('Downloaded Millimeter Graph PNG');
+      });
+
+      document.getElementById('reset-lab-btn').addEventListener('click', function () {
+        state.deviceKey = '1N4007';
+        deviceSelect.value = '1N4007';
+        state.Rs = 220;
+        rsInput.value = 220;
+        resistorPresets.querySelectorAll('.preset-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-rs') === '220');
+        });
+        state.bias = 'Forward';
+        state.graphRegion = 'combined';
+        graphRegionSelect.value = 'combined';
+        state.rows = [];
+        pasteDrawer.classList.remove('open');
+        syncVinControls(0.70);
+        renderTable();
+        updateSimulation();
+        showToast('Lab workbench reset to defaults');
+      });
+
+      // Initialize Workbench
+      syncVinControls(0.70);
+      renderTable();
+      updateSimulation();
+    })();
+  </script>
+</body>
+</html>
