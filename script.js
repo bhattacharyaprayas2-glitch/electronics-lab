@@ -73,7 +73,7 @@
       aim: 'Plot forward and reverse bias current-voltage (I-V) characteristics of a P-N junction diode and Zener diode to determine cut-in voltage, static/dynamic resistance, and Zener breakdown voltage (Vz).',
       expectedOutputs: 'Non-linear exponential forward knee near ~0.7V (Si) and sharp reverse breakdown region at Vz in the third quadrant.',
       simPath: './sims/sem1-exp04.html',
-      status: 'upcoming'
+      status: 'ready'
     },
     {
       id: 'sem1-exp05',
