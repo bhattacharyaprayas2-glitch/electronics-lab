@@ -87,7 +87,7 @@
       aim: 'Assemble Half-Wave and Full-Wave rectifiers with and without shunt capacitor filters, observing pulsating DC waveforms and calculating ripple factor and rectification efficiency.',
       expectedOutputs: 'Oscilloscope traces showing half/full-wave rectified pulses, exponential capacitor discharge ripple, and ripple factor reduction with increasing RC time constant.',
       simPath: './sims/sem1-exp05.html',
-      status: 'upcoming'
+      status: 'ready'
     },
     {
       id: 'sem1-exp06',
