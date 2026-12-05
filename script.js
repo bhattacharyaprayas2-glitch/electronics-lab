@@ -59,7 +59,7 @@
       aim: 'Verify algebraic summation of branch currents for independent DC sources (Superposition) and confirm maximum power delivery when load resistance equals source internal/Thevenin resistance (RL = Rth).',
       expectedOutputs: 'Power delivered (PL) vs. Load Resistance (RL) bell-shaped curve peaking sharply at RL = Rth with 50% efficiency.',
       simPath: './sims/sem1-exp03.html',
-      status: 'upcoming'
+      status: 'ready'
     },
     {
       id: 'sem1-exp04',
